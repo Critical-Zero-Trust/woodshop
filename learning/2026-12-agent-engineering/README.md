@@ -7,7 +7,7 @@ owner's own Claude Code usage.
 
 ## What this page is
 
-One document: [Claude Code usage analysis and updated training plan](training-plan-and-usage-analysis.html).
+One document: [Claude Code usage analysis and updated training plan](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/training-plan-and-usage-analysis.html).
 It holds the usage analysis (volume, delegation, tools, strengths, weaknesses) and the six-day training
 plan. Private names in it are replaced by stand-ins such as "Project A".
 
