@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code usage analysis and updated training plan</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5;max-width:62rem;margin:0 auto;padding:1.5rem;color:#1a1a1a;background:#fff}
+h1,h2,h3,h4{line-height:1.25}
+table{border-collapse:collapse;width:100%;margin:1rem 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left;vertical-align:top}
+th{background:#f2f2f2}
+code{background:#f2f2f2;padding:0 .25rem}
+</style>
+</head>
+<body>
+<h1>Claude Code usage analysis and updated training plan</h1>
+<p>2026-12-16 · the owner</p>
+<h2>Summary</h2>
+<p>Over six months you ran Claude Code at industrial scale: 123 billion tokens processed, 981 sessions, 9,470 subagent runs, active on 145 of 184 days. Your verification and guardrail discipline is the strongest part of the practice. The weakest is cost routing: the expensive orchestrator still does most of its own shell work, and the cheap Haiku tier handles only 5.6% of delegations.</p>
+<p>Three findings change the six-day plan:</p>
+<ol>
+<li><strong>Your 1,210 critic runs are an unlabeled eval dataset.</strong> Day 2 now turns critic verdicts into a graded eval set instead of starting from scratch.</li>
+<li><strong>Mechanical work is running on Sonnet.</strong> Day 5's local-worker tier now targets the work Haiku was designed for and isn't getting.</li>
+<li><strong>About 11,600 tool calls are waiting or polling.</strong> Day 3's Go MCP server now replaces polling with a blocking status server for PRs and CI.</li>
+</ol>
+<p>The follow-on paid training recommendation (the evals course) stands, and the data makes the case for it stronger.</p>
+<h2>Metrics</h2>
+<p>All figures cover Jun 15 to Dec 16, 2026, from 10,451 transcript files (15.5 GB).</p>
+<h3>Volume and caching</h3>
+<table>
+<thead><tr><th>Measure</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Active days</td><td>145 of 184 (79%)</td></tr>
+<tr><td>Top-level sessions</td><td>981 (697 with typed prompts)</td></tr>
+<tr><td>Subagent transcripts</td><td>9,470</td></tr>
+<tr><td>Typed prompts</td><td>9,757; average 1,160 characters</td></tr>
+<tr><td>Tokens processed</td><td>123.1 billion</td></tr>
+<tr><td>Cache reads</td><td>119.4 billion (97.3% of input-side tokens)</td></tr>
+<tr><td>Cache writes</td><td>3.33 billion</td></tr>
+<tr><td>Output tokens</td><td>304 million</td></tr>
+<tr><td>Subagent share</td><td>53% of tokens, 58% of output</td></tr>
+</tbody>
+</table>
+<h3>Growth by month</h3>
+<table>
+<thead><tr><th>Month</th><th>Tokens (billions)</th><th>Top-level sessions</th><th>Subagent runs</th></tr></thead>
+<tbody>
+<tr><td>Dec 1–16</td><td>10.2</td><td>190</td><td>1,119</td></tr>
+<tr><td>Nov</td><td>34.4</td><td>339</td><td>1,499</td></tr>
+<tr><td>Oct</td><td>25.4</td><td>148</td><td>1,829</td></tr>
+<tr><td>Sep</td><td>28.3</td><td>182</td><td>2,276</td></tr>
+<tr><td>Aug</td><td>20.0</td><td>106</td><td>2,502</td></tr>
+<tr><td>Jul</td><td>4.5</td><td>13</td><td>139</td></tr>
+<tr><td>Jun 15–30</td><td>0.3</td><td>2</td><td>13</td></tr>
+</tbody>
+</table>
+<h3>Where the work went</h3>
+<table>
+<thead><tr><th>Project area</th><th>Share of tokens</th></tr></thead>
+<tbody>
+<tr><td>Project A</td><td>43% (53.1B)</td></tr>
+<tr><td>Project B</td><td>27% (33.7B)</td></tr>
+<tr><td>SHARED (Project C and patterns)</td><td>18% (22.6B)</td></tr>
+<tr><td>Project D</td><td>6% (7.5B)</td></tr>
+<tr><td>All others</td><td>6%</td></tr>
+</tbody>
+</table>
+<h3>Models</h3>
+<table>
+<thead><tr><th>Model family</th><th>Share of 540,368 model responses</th></tr></thead>
+<tbody>
+<tr><td>Sonnet (5.5, 5, 4.6)</td><td>60.3%</td></tr>
+<tr><td>Opus (5.5, 5, 4.8)</td><td>31.2%</td></tr>
+<tr><td>Fable (5.2, 5.1, 5)</td><td>6.4%</td></tr>
+<tr><td>Haiku (5.5, 4.5)</td><td>2.0%</td></tr>
+</tbody>
+</table>
+<p>Your top-level (orchestrator) sessions run mainly on Opus and Fable; workers run mainly on Sonnet.</p>
+<h3>Delegation</h3>
+<table>
+<thead><tr><th>Subagent</th><th>Dispatches</th></tr></thead>
+<tbody>
+<tr><td>worker-sonnet</td><td>3,625</td></tr>
+<tr><td>critic (Opus)</td><td>1,210</td></tr>
+<tr><td>worker-haiku</td><td>295</td></tr>
+<tr><td>general-purpose</td><td>243</td></tr>
+<tr><td>Explore and others</td><td>58</td></tr>
+</tbody>
+</table>
+<ul>
+<li>One critic run for every three worker-sonnet runs; in November the ratio was about 3 to 5.</li>
+<li>worker-haiku fell from 118 dispatches in August to 43–48 a month from September to November.</li>
+<li>355 of 697 interactive sessions (51%) delegated at least once. December delegation also runs through separate remote sessions (585 session starts), which this count misses.</li>
+</ul>
+<h3>Tools</h3>
+<table>
+<thead><tr><th>Measure</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Total tool calls</td><td>563,978</td></tr>
+<tr><td>Bash</td><td>432,901 (77%); 59% of commands start with <code>cd</code></td></tr>
+<tr><td>Orchestrator's own calls that are Bash</td><td>113,278 of 165,043 (69%)</td></tr>
+<tr><td>Read / Edit + Write</td><td>34,523 / 31,510</td></tr>
+<tr><td>WebFetch + WebSearch</td><td>18,684</td></tr>
+<tr><td>Waiting or polling (ScheduleWakeup, sleep, until, Monitor)</td><td>about 11,600</td></tr>
+<tr><td>iOS simulator and browser control</td><td>about 5,800</td></tr>
+<tr><td>Tool results that were errors</td><td>15,050 (2.7%)</td></tr>
+</tbody>
+</table>
+<h3>Autonomy and session shape</h3>
+<table>
+<thead><tr><th>Measure</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>User interrupts</td><td>109 (about 1 per 90 prompts)</td></tr>
+<tr><td>Permission denials</td><td>192</td></tr>
+<tr><td>Tool results mentioning a PreToolUse hook</td><td>about 2,570</td></tr>
+<tr><td>Context compactions</td><td>1,055 automatic, 129 manual <code>/compact</code></td></tr>
+<tr><td><code>/goal</code> and <code>/model</code> uses</td><td>131 and 123</td></tr>
+<tr><td>Session span, median</td><td>0.8 hours</td></tr>
+<tr><td>Sessions spanning more than 8 hours</td><td>323</td></tr>
+<tr><td>Prompts per session</td><td>median 1, 90th percentile 30</td></tr>
+</tbody>
+</table>
+<h2>Strengths</h2>
+<table>
+<thead><tr><th>Strength</th><th>Evidence</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Scale few practitioners reach</td><td>123B tokens, 9,470 subagent runs, 79% of days active, monthly volume up roughly 7x from July to November</td><td>Real operating experience with long-running multi-agent work, not demos</td></tr>
+<tr><td>Built-in adversarial verification</td><td>1,210 Opus critic runs, one per three worker runs; critic briefed to "try to break" each return</td><td>This is the habit that separates engineers from prompt users; few people measure it</td></tr>
+<tr><td>Guardrails that let you step away</td><td>13 global hooks across 5 events; about 2,570 hook-mediated tool results; only 109 interrupts and 192 denials across 9,757 prompts</td><td>Safe autonomy, which is your zero trust background applied to agents</td></tr>
+<tr><td>Structured delegation</td><td>Brief-on-disk protocol, average prompt of 1,160 characters, dedicated worker and critic agent definitions</td><td>Precise briefs are the main lever on worker quality</td></tr>
+<tr><td>Breadth of tooling</td><td>Remote sessions, PR auto-merge, iOS simulator, browser control, scheduled wakeups, your own plugin marketplace</td><td>You operate the full harness surface, not just chat-in-terminal</td></tr>
+<tr><td>Effective caching</td><td>97.3% of input-side tokens served from cache</td><td>Long sessions stay affordable; Claude Code caches automatically, so this reflects session design more than manual tuning</td></tr>
+</tbody>
+</table>
+<h2>Weaknesses and risks</h2>
+<table>
+<thead><tr><th>Weakness</th><th>Evidence</th><th>Consequence</th></tr></thead>
+<tbody>
+<tr><td>The orchestrator does its own legwork</td><td>69% of the orchestrator's 165,043 tool calls are Bash, run on Opus or Fable, although your own protocol says the orchestrator should not be a doer</td><td>The most expensive tier spends turns on shell work, and every turn rereads a large context</td></tr>
+<tr><td>Haiku tier is nearly idle</td><td>Haiku produced 2% of model responses; worker-haiku is 5.6% of dispatches and fell after August</td><td>Search, inventory and log triage run on Sonnet at several times the cost</td></tr>
+<tr><td>Polling instead of events</td><td>About 11,600 waiting or polling calls; 59% of Bash commands open with <code>cd</code></td><td>Each wait cycle is a full model turn over a long context; your own lesson "small model cost is context per turn" applies directly</td></tr>
+<tr><td>Very long sessions</td><td>323 sessions spanned more than 8 hours; 1,184 compactions</td><td>Detail can be lost when a session compacts, and long contexts raise cost per turn</td></tr>
+<tr><td>Quality is judged, not measured</td><td>No eval datasets or graders anywhere; critic verdicts are not aggregated into pass rates</td><td>You cannot show a number for worker quality, routing decisions or a regression after a model change</td></tr>
+<tr><td>Bound to the harness</td><td>No Anthropic API or Agent SDK code; MCP authoring is minimal</td><td>Your systems depend on Claude Code features, and the portfolio has no API-level work to show</td></tr>
+<tr><td>Concentration</td><td>Project A alone is 43% of tokens</td><td>Most of your evidence comes from one product; the portfolio needs pieces from other areas</td></tr>
+<tr><td>Tool failures</td><td>15,050 failed tool calls (2.7%)</td><td>Moderate; worth tracking per worker type once evals exist</td></tr>
+</tbody>
+</table>
+<h2>Updated six-day plan</h2>
+<p>The courses are the baseline; the build work targets the weaknesses above, using your own history as the test data. Study time is about 31 hours over six days (4.5–6.5 hours a day on days 1 to 5, about 3 on day 6), plus about 3.5 hours of prep.</p>
+<table>
+<thead><tr><th>Day</th><th>Study</th><th>Build</th><th>Weakness addressed</th></tr></thead>
+<tbody>
+<tr><td>Day 1</td><td><a href="https://academy.claude.com/courses/claude-platform-101">Claude Platform 101</a></td><td>Re-implement worker-haiku as an API-level worker, then replay 20 real worker-haiku briefs from your scratch folders through it</td><td>Harness-bound; idle Haiku tier</td></tr>
+<tr><td>Day 2</td><td><a href="https://academy.claude.com/courses/building-with-the-claude-api">Building with the Claude API</a>, evaluation and agent-workflow sections</td><td>Mine the critic runs: turn RETURN.md files and critic verdicts into a labeled eval set (pass/fail plus failure category)</td><td>Quality judged, not measured</td></tr>
+<tr><td>Day 3</td><td><a href="https://academy.claude.com/courses/introduction-to-model-context-protocol">Introduction to MCP</a></td><td>Go MCP server with a blocking <code>wait_for</code> tool for PR, CI and job status, replacing sleep/until/wakeup loops</td><td>Polling instead of events</td></tr>
+<tr><td>Day 4</td><td><a href="https://academy.claude.com/courses/tool-use-with-the-messages-api">Tool Use with the Messages API</a></td><td>Programmatic tool calling and caching on the Day 1 worker; measure cost per brief against the Sonnet baseline</td><td>Orchestrator legwork; cost per turn</td></tr>
+<tr><td>Day 5</td><td><a href="https://huggingface.co/learn/agents-course">Hugging Face Agents Course</a> Units 1–2 on Ollama</td><td>Add a worker-local tier and run the same replayed briefs against local, Haiku and Sonnet</td><td>Idle Haiku tier; local routing</td></tr>
+<tr><td>Day 6 (light)</td><td><a href="https://academy.claude.com/courses/ai-native-sdlc-playbook">AI-native SDLC playbook</a>, <a href="https://academy.claude.com/courses/claude-code-in-action">Claude Code in Action</a> quiz</td><td>Score all three tiers on the Day 2 eval set; write the routing rule the scores support</td><td>All of the above</td></tr>
+</tbody>
+</table>
+<h3>Targets to measure after the week</h3>
+<p>These are my proposed targets, set against your current baseline. Rerun the same analysis four to six weeks after day 6 to check them.</p>
+<table>
+<thead><tr><th>Metric</th><th>Baseline (Jun–Dec)</th><th>Target four to six weeks after day 6</th></tr></thead>
+<tbody>
+<tr><td>Haiku plus local share of delegations</td><td>5.6%</td><td>25% or more</td></tr>
+<tr><td>Bash share of orchestrator tool calls</td><td>69%</td><td>under 40%</td></tr>
+<tr><td>Waiting and polling calls per month</td><td>about 1,900</td><td>under 500</td></tr>
+<tr><td>Worker returns scored by an eval, not only a critic</td><td>0%</td><td>every worker-haiku and worker-local return</td></tr>
+<tr><td>Code using the API or Agent SDK</td><td>none</td><td>three working repos</td></tr>
+</tbody>
+</table>
+<h3>Prep before day 1 (about 3.5 hours)</h3>
+<p>Finish this before day 1 so day 1 starts on coursework, not setup.</p>
+<table>
+<thead><tr><th>Time</th><th>Task</th><th>Link</th><th>Done when</th></tr></thead>
+<tbody>
+<tr><td>15 min</td><td>Create an API key separate from your Claude Code subscription; set a monthly spend limit</td><td><a href="https://console.anthropic.com/">Claude Console</a></td><td>Key works with a test call; limit set</td></tr>
+<tr><td>15 min</td><td>Sign in to Claude Academy and Hugging Face; enroll in each course in the schedule</td><td><a href="https://academy.claude.com/">Claude Academy</a>, <a href="https://huggingface.co/join">Hugging Face</a></td><td>All courses show on your dashboards</td></tr>
+<tr><td>20 min</td><td>Update Go; pull the official MCP Go SDK</td><td><a href="https://go.dev/dl/">Go downloads</a>, <a href="https://github.com/modelcontextprotocol/go-sdk">MCP Go SDK</a></td><td><code>go version</code> current; SDK example builds</td></tr>
+<tr><td>15 min</td><td>Python venv with the Anthropic SDK</td><td><a href="https://docs.claude.com/">Claude API docs</a></td><td><code>import anthropic</code> works in the venv</td></tr>
+<tr><td>30–60 min (mostly download)</td><td>Pull a ~14B coder model and a 7–8B model with tool calling into Ollama on the Mac mini</td><td><a href="https://ollama.com/library">Ollama library</a></td><td>Both answer a tool-calling test prompt</td></tr>
+<tr><td>15 min</td><td>Create three empty repos: API worker, Go MCP server, eval harness</td><td>—</td><td>Repos exist, private, with a README stub</td></tr>
+<tr><td>60 min</td><td>Build the replay set: copy 20 real worker-haiku briefs, and the critic folders (RETURN.md plus critic output), into one data folder; scrub sensitive details</td><td>Your scratch folders</td><td>20 briefs and 150+ critic cases in one place</td></tr>
+<tr><td>10 min</td><td>Save today's metrics as the baseline for the re-check</td><td>This report</td><td>Baseline table saved</td></tr>
+</tbody>
+</table>
+<h3>Hourly schedule (about 31 hours)</h3>
+<p>Hour 1 of a day starts when you start that day, and the times count from there (0:00–1:00 is hour 1). Move the whole day as needed. Breaks are built in.</p>
+<h4>Day 1: API-level worker (6.5 h)</h4>
+<table>
+<thead><tr><th>Hours in</th><th>Activity</th><th>Objective</th><th>Tasks</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>0:00–1:30</td><td><a href="https://academy.claude.com/courses/claude-platform-101">Claude Platform 101</a>, first half</td><td>API calls, model choice, the agent loop by hand</td><td>Code along in the Python venv</td><td>Working hand-built agent loop</td></tr>
+<tr><td>1:30–2:30</td><td>Platform 101, second half</td><td>Tools, context management, managed agents</td><td>Note the four context patterns</td><td>Patterns mapped to your workers</td></tr>
+<tr><td>2:30–3:00</td><td>Break</td><td></td><td></td><td></td></tr>
+<tr><td>3:00–5:00</td><td>Build</td><td>Recreate worker-haiku on the API</td><td>Brief in, RETURN.md out; same tool subset</td><td>One brief runs end to end</td></tr>
+<tr><td>5:00–6:00</td><td>Replay</td><td>Baseline the API worker</td><td>Run the 20 briefs; log tokens, cost, pass</td><td>Baseline table</td></tr>
+<tr><td>6:00–6:30</td><td>Wrap-up</td><td>Keep it publishable</td><td>Commit; three-line notes</td><td>Repo 1 started</td></tr>
+</tbody>
+</table>
+<h4>Day 2: eval set from your critic runs (5.5 h)</h4>
+<table>
+<thead><tr><th>Hours in</th><th>Activity</th><th>Objective</th><th>Tasks</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>0:00–2:00</td><td><a href="https://academy.claude.com/courses/building-with-the-claude-api">Building with the Claude API</a>, prompt-evaluation section</td><td>Test datasets, code and model graders</td><td>Code along</td><td>Grader patterns understood</td></tr>
+<tr><td>2:00–2:30</td><td>Same course, agent-workflow section</td><td>Chaining, parallelization, routing</td><td>Watch; note the routing pattern</td><td>Routing design notes</td></tr>
+<tr><td>2:30–3:00</td><td>Break</td><td></td><td></td><td></td></tr>
+<tr><td>3:00–5:00</td><td>Build</td><td>Turn critic verdicts into labels</td><td>Script RETURN.md plus critic output into JSONL: pass/fail, failure category</td><td>Labeled set of 150+ cases</td></tr>
+<tr><td>5:00–5:30</td><td>Build</td><td>Score a worker automatically</td><td>Code grader plus model grader; run on Day 1 outputs</td><td>Eval runner, first score</td></tr>
+</tbody>
+</table>
+<h4>Day 3: Go MCP server to end polling (6.5 h)</h4>
+<table>
+<thead><tr><th>Hours in</th><th>Activity</th><th>Objective</th><th>Tasks</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>0:00–2:00</td><td><a href="https://academy.claude.com/courses/introduction-to-model-context-protocol">Introduction to MCP</a></td><td>Tools, resources, prompts, transports</td><td>Complete lessons; use the Inspector</td><td>MCP model understood</td></tr>
+<tr><td>2:00–2:30</td><td><a href="https://github.com/modelcontextprotocol/go-sdk">MCP Go SDK</a> examples</td><td>Map the course to Go</td><td>Build one example server</td><td>Example runs</td></tr>
+<tr><td>2:30–3:00</td><td>Break</td><td></td><td></td><td></td></tr>
+<tr><td>3:00–5:30</td><td>Build</td><td>Blocking <code>wait_for</code> tool</td><td>PR status, CI run, job-file states, with timeout</td><td>Server passes the Inspector</td></tr>
+<tr><td>5:30–6:30</td><td>Test</td><td>Prove fewer turns</td><td>Register in Claude Code; replace one polling loop; count turns before and after</td><td>Before/after turn count; repo 2</td></tr>
+</tbody>
+</table>
+<h4>Day 4: cost per turn (4.5 h)</h4>
+<table>
+<thead><tr><th>Hours in</th><th>Activity</th><th>Objective</th><th>Tasks</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>0:00–1:30</td><td><a href="https://academy.claude.com/courses/tool-use-with-the-messages-api">Tool Use with the Messages API</a></td><td>Strict and parallel tool use, caching, programmatic tool calling</td><td>Code along</td><td>Techniques ready to apply</td></tr>
+<tr><td>1:30–3:30</td><td>Build (short break inside)</td><td>Cut the worker's cost</td><td>Add caching and programmatic tool calling to the Day 1 worker</td><td>Optimized worker</td></tr>
+<tr><td>3:30–4:30</td><td>Measure</td><td>Quantify savings</td><td>Rerun the 20 briefs; compare with Day 1 and a Sonnet run</td><td>Cost-per-brief table</td></tr>
+</tbody>
+</table>
+<h4>Day 5: local worker tier (5 h)</h4>
+<table>
+<thead><tr><th>Hours in</th><th>Activity</th><th>Objective</th><th>Tasks</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>0:00–1:30</td><td><a href="https://huggingface.co/learn/agents-course">Hugging Face Agents Course</a> Unit 1, on Ollama</td><td>Agent fundamentals on local models</td><td>Run exercises against the Mac mini</td><td>Local agent runs</td></tr>
+<tr><td>1:30–2:30</td><td>Unit 2, smolagents track</td><td>A second framework</td><td>Port one exercise</td><td>Framework comparison notes</td></tr>
+<tr><td>2:30–2:45</td><td>Break</td><td></td><td></td><td></td></tr>
+<tr><td>2:45–4:30</td><td>Build</td><td>Add worker-local</td><td>Wire <a href="https://github.com/fegone/claude-code-delegate-local">claude-code-delegate-local</a> to Ollama; add a worker-local agent definition</td><td>Orchestrator can delegate locally</td></tr>
+<tr><td>4:30–5:00</td><td>Run</td><td>Local results</td><td>Run the 20 briefs on worker-local</td><td>Local results logged</td></tr>
+</tbody>
+</table>
+<h4>Day 6: benchmark and routing rule (3 h)</h4>
+<table>
+<thead><tr><th>Hours in</th><th>Activity</th><th>Objective</th><th>Tasks</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>0:00–0:45</td><td><a href="https://academy.claude.com/courses/ai-native-sdlc-playbook">AI-native SDLC playbook</a></td><td>Evals and gates in the lifecycle</td><td>Watch; note gaps against your protocol</td><td>Gap list</td></tr>
+<tr><td>0:45–1:15</td><td><a href="https://academy.claude.com/courses/claude-code-in-action">Claude Code in Action</a> quiz</td><td>Check exam vocabulary</td><td>Take the quiz only</td><td>Weak terms listed</td></tr>
+<tr><td>1:15–2:30</td><td>Benchmark</td><td>Decide routing from data</td><td>Score local, Haiku and Sonnet on the eval set</td><td>Benchmark table plus routing rule; repo 3</td></tr>
+<tr><td>2:30–3:00</td><td>Write-up</td><td>Portfolio piece</td><td>Draft the case study using your portfolio template</td><td>Draft ready to publish</td></tr>
+</tbody>
+</table>
+<h2>Recommended follow-on paid training</h2>
+<p>The data strengthens the evals recommendation: you have 1,210 critic runs and no way to turn them into numbers. Course contents are as listed when this plan was written, and the Fit column is my reading of each listing. Cohort dates change, so the table gives the format and leaves dates to the course listing; take the next cohort that starts after day 6 and the re-measure. Prices are those listed when this plan was written.</p>
+<table>
+<thead><tr><th>Rank</th><th>Course</th><th>Format</th><th>Cost</th><th>Fit with your data</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><a href="https://maven.com/parlance-labs/evals">AI Evals for Engineers &amp; PMs</a> (Husain and Shankar, Maven)</td><td>Live cohort; weekly sessions over about two months</td><td>$4,500; $3,375 with the listed 25% code</td><td>Error analysis, evaluators, CI for agents and cost optimization map directly to the gap that leaves quality judged, not measured; bring the Day 2 eval set as your homework base</td></tr>
+<tr><td>2</td><td><a href="https://maven.com/boring-bot/advanced-llm">Agent Engineering Bootcamp: Developers Edition</a> (Farooq, Maven)</td><td>Live cohort; weekly sessions over about five weeks</td><td>$2,500</td><td>Harness internals and inference optimization address cost per turn; includes a Claude Certified Architect session</td></tr>
+<tr><td>3</td><td><a href="https://web.cvent.com/event/8752322D-9D85-4BD8-A3D5-6C63735D2F00">Developing Secure AI Agents with LLMs</a> (NVIDIA DLI)</td><td>One-day virtual workshop</td><td>$500</td><td>Formalizes the guardrail work you already do; lowest priority because it's your strongest area</td></tr>
+</tbody>
+</table>
+<h3>Why the paid training is still necessary and valuable</h3>
+<p>The six days are self-study: courses you can take at your own pace, plus your own build work scored by you and your own critic agents. That leaves gaps the week cannot close. This is my reading of your data and of the course listings, not a finding from either. Check each course's current page before you pay.</p>
+<ul>
+<li><strong>Checking the checkers.</strong> Day 2 gives you a labeled set built from critic verdicts and a first grader. Nothing in the week tells you whether those labels and graders are right. Error analysis and evaluator design are the listed core of the evals course, and they are the method that turns your 1,210 critic runs into numbers you can trust.</li>
+<li><strong>Review by someone else.</strong> One weakness is that quality is judged, not measured, and every check in your practice is one you wrote. A live cohort course can put your eval set and routing rule in front of an instructor and peers, if the course reviews homework. Check that before you enrol; it is the one independent check the self-study week lacks.</li>
+<li><strong>Cost per turn needs the harness view.</strong> The routing rule from day 6 is built from your replayed briefs. The bootcamp's listed topics, harness internals and inference optimization, test that rule against how the harness itself spends tokens.</li>
+<li><strong>Outside evidence for the portfolio.</strong> A completed course, and a project it reviews if it has one, is a reference point beyond your own write-up, and your portfolio has little that is not self-assessed.</li>
+</ul>
+<p><strong>What decides the order.</strong> Rank 1 stays first whatever the re-measure shows, because it targets the gap that leaves quality judged, not measured, which every routing decision depends on, and it is where the Day 2 eval set gets used. Confirm that the course gives feedback on homework before you enrol, since the independent review depends on it. If the Day 2 labels turn out inconsistent, the need for rank 1 is larger and rank 2 can wait. If the Bash-share and polling targets are already met, rank 2 can wait as well. Rank 3 stays last either way.</p>
+<h2>Method and limits</h2>
+<ul>
+<li><strong>Source:</strong> the read-only copy in <code>&lt;export folder&gt;</code> (projects transcripts, global settings, agent definitions, plugin list), with common secret patterns blanked before analysis. Everything was parsed on your Mac, and no transcript text is quoted here.</li>
+<li><strong>Token counts</strong> use the usage fields on each model response, counted once per response. They are processed tokens, not a bill; most are cache reads, which are priced far below fresh input.</li>
+<li><strong>Typed prompts</strong> count top-level text messages, excluding slash commands, interrupts and tool results. December's low prompt count (146) likely reflects sessions launched remotely, whose prompts are recorded differently; treat it as an undercount.</li>
+<li><strong>Hook, denial, compaction and polling figures</strong> come from text matching and are approximate.</li>
+<li><strong>Targets</strong> in the updated plan are my proposals, not industry benchmarks.</li>
+<li><strong>Totals and tables differ slightly in places</strong> and are not reconciled: for example the monthly rows add to 980 sessions against 981 in total, the monthly subagent runs add to 9,377 against 9,470, and the dispatch table gives a Haiku share of 5.4% against 5.6% in the text. Treat every figure as approximate.</li>
+</ul>
+</body>
+</html>
