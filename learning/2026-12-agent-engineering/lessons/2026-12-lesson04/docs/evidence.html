@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three kept runs: one failed, two completed a tool call | Lesson 4 handbook</title>
+<link rel="stylesheet" href="../../2026-12-block01/docs/fonts.css">
+<link rel="stylesheet" href="../../2026-12-block01/docs/style.css">
+<link rel="stylesheet" href="glossary.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<p class="kicker">Training handbook. Lesson 4, the agent loop explained. December 2026</p>
+<h1>Three kept runs: one failed, two completed a tool call</h1>
+<nav aria-label="Handbook pages"><ul><li><a href="index.html">Lesson 4</a></li><li><a href="model.html">Mental model</a></li><li><a href="questions.html">Points and questions</a></li><li><a href="evidence.html" aria-current=page>Runs and parameters</a></li><li><a href="https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-block01/docs/index.html">Block 1 handbook</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+
+<h2>Parameters against the lesson</h2>
+<div class="scroll" tabindex="0"><table><caption>What was run, compared with the lesson</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Lesson</th><th scope="col">Run agent-loop-2</th><th scope="col">Run agent-loop-3</th></tr></thead><tbody><tr><th scope="row"><a class="gl" href="glossary.html#model">Model</a><a class="gl-x" href="https://platform.claude.com/docs/en/models/overview" aria-label="model: Claude documentation">↗</a></th><td data-l="Lesson">claude-sonnet-5</td><td data-l="Run agent-loop-2">claude-sonnet-5 <span class="tag ok">Matches</span></td><td data-l="Run agent-loop-3">claude-haiku-5-5 <span class="tag">Deviation</span></td></tr><tr><th scope="row">max_tokens</th><td data-l="Lesson">1024</td><td data-l="Run agent-loop-2">1024 <span class="tag ok">Matches</span></td><td data-l="Run agent-loop-3">1024 <span class="tag ok">Matches</span></td></tr><tr><th scope="row">Loop</th><td data-l="Lesson">Runs until a <a class="gl" href="glossary.html#stop-reason">stop reason</a><a class="gl-x" href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" aria-label="stop reason: Claude documentation">↗</a> ends it</td><td data-l="Run agent-loop-2"><code>while True</code> <span class="tag ok">Matches</span></td><td data-l="Run agent-loop-3"><code>for turn in range(10)</code> <span class="tag">Deviation</span></td></tr><tr><th scope="row"><a class="gl" href="glossary.html#tool">Tool</a><a class="gl-x" href="https://code.claude.com/docs/en/glossary#tool" aria-label="tool: Claude documentation">↗</a></th><td data-l="Lesson">get_weather, fixed reply</td><td data-l="Run agent-loop-2">same <span class="tag ok">Matches</span></td><td data-l="Run agent-loop-3">same <span class="tag ok">Matches</span></td></tr><tr><th scope="row">Key loading</th><td data-l="Lesson"><code>.env.local</code> with python-dotenv</td><td data-l="Run agent-loop-2">environment variable; dotenv lines commented out <span class="tag">Deviation</span></td><td data-l="Run agent-loop-3">same as previous <span class="tag">Deviation</span></td></tr><tr><th scope="row"><a class="gl" href="glossary.html#thinking">thinking</a><a class="gl-x" href="https://platform.claude.com/docs/en/build-with-claude/thinking" aria-label="thinking: Claude documentation">↗</a>, <a class="gl" href="glossary.html#effort">effort</a><a class="gl-x" href="https://platform.claude.com/docs/en/build-with-claude/effort" aria-label="effort: Claude documentation">↗</a></th><td data-l="Lesson">not set</td><td data-l="Run agent-loop-2">not set <span class="tag ok">Matches</span></td><td data-l="Run agent-loop-3">not set <span class="tag ok">Matches</span></td></tr><tr><th scope="row">Unknown <a class="gl" href="glossary.html#tool">tool</a></th><td data-l="Lesson">raises</td><td data-l="Run agent-loop-2">raises <span class="tag ok">Matches</span></td><td data-l="Run agent-loop-3">raises <span class="tag ok">Matches</span></td></tr><tr><th scope="row">Runner</th><td data-l="Lesson">run the file</td><td data-l="Run agent-loop-2">runkit <span class="tag">Deviation</span></td><td data-l="Run agent-loop-3">runkit <span class="tag">Deviation</span></td></tr></tbody></table></div>
+<p class="note">Lesson values: <a href="https://academy.claude.com/courses/claude-platform-101/the-agent-loop-explained">lesson 4</a>. Used values: the scripts saved in each kit. The last two runs differ in two things at once, <a class="gl" href="glossary.html#model">model</a> and loop form, so a difference between them cannot be put down to either.</p>
+<h2>Runs</h2>
+<p>All three were run by the owner and kept by <code>runkit</code>, the author's own run tool, which is not published. In this publication each run id is only the slug with a number (<code>agent-loop-1</code> to <code>agent-loop-3</code>, in the order of the runs), and times of day are omitted.</p>
+<p class="note"><strong>Edited for publishing:</strong> in the <code>config.md</code> captures on this page the line that names the interpreter is left out (in the saved files that line recorded the system interpreter, not the one that ran the script), and the commit id of the author's repository is shown as "(id omitted)". The script listed on this page reproduces the course's own published example code; it is the course provider's code, not covered by this repository's licences (see the NOTICE file at the root of the repository). The saved <code>run.sh</code> files name the virtual environment <code>agent-training</code> (its parent folder is a stand-in); the owner states that it is the Python 3.13 environment of the Block 1 runs, and no saved file records its version.</p>
+<section id="agent-loop-1" class=bad><h3>agent-loop-1</h3><p>Failed, exit 1: <code>python-dotenv</code> is not installed, so the import failed before any request. <span class="tag">Failed run</span></p><pre data-src="runs/agent-loop-1/RUN.md" tabindex="0"><code># Run agent-loop-1
+
+| | |
+|---|---|
+| Actor | owner |
+| Started / finished (UTC) | times omitted |
+| Exit code | 1 |
+| Status | failed |
+
+Command: `run.sh`. Scripts as run: `actor/`. Configuration references: `config.md`. Output: `output.txt`.
+</code></pre><pre data-src="runs/agent-loop-1/run.sh" tabindex="0"><code>#!/usr/bin/env bash
+# run from: &lt;repo&gt;/learning/training-api-worker/public
+~/VENV-ROOT/venvs/agent-training/bin/python code/agent_loop.py
+</code></pre><pre data-src="runs/agent-loop-1/config.md" tabindex="0"><code>- os: macOS 27.2.1 arm64
+- git commit of this repository: (id omitted)
+- environment variable names referenced: 
+- model ids referenced: claude-sonnet-5 
+</code></pre><pre data-src="runs/agent-loop-1/output.txt" tabindex="0"><code>Traceback (most recent call last):
+  File "&lt;repo&gt;/learning/training-api-worker/public/code/agent_loop.py", line 2, in &lt;module&gt;
+    from dotenv import load_dotenv
+ModuleNotFoundError: No module named 'dotenv'
+</code></pre><pre data-src="runs/agent-loop-1/actor/agent_loop.py" tabindex="0"><code>import anthropic
+from dotenv import load_dotenv
+
+# load_dotenv(".env.local")  # loads ANTHROPIC_API_KEY
+client = anthropic.Anthropic()
+
+# The tools array tells Claude what's available:
+# a name, a description, and a JSON schema for the inputs.
+tools = [
+    {
+        "name": "get_weather",
+        "description": "Get the current weather for a city.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "description": "The city to get weather for",
+                }
+            },
+            "required": ["city"],
+        },
+    }
+]
+
+# run_tool is just a hardcoded lookup.
+# In a real app, this would hit your database, an API, whatever.
+def run_tool(name, tool_input):
+    if name == "get_weather":
+        return f"Weather in {tool_input['city']}: 95F, sunny"
+    raise ValueError(f"Unknown tool: {name}")
+
+messages = [
+    {"role": "user", "content": "What should I wear in Austin today?"}
+]
+
+# The agent loop. Each iteration sends messages to Claude
+# and switches on the response's stop reason.
+while True:
+    response = client.messages.create(
+        model="claude-sonnet-5",
+        max_tokens=1024,
+        tools=tools,
+        messages=messages,
+    )
+
+    print(f"Stop reason: {response.stop_reason}")
+
+    if response.stop_reason == "end_turn":
+        # Claude is done. Print the final text and break.
+        for block in response.content:
+            if block.type == "text":
+                print(block.text)
+        break
+
+    elif response.stop_reason == "tool_use":
+        # Find the tool use blocks in the response and run each one.
+        tool_results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                result = run_tool(block.name, block.input)
+                print(f"Tool call: {block.name} {block.input} -&gt; {result}")
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": result,
+                    }
+                )
+
+        # Push the assistant's response and our tool results
+        # back into messages, then loop again so Claude can answer.
+        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "user", "content": tool_results})
+
+    else:
+        # Any other stop reason, such as max_tokens or refusal.
+        # Nothing in messages has changed, so stop here. Looping
+        # again would pay for the same request over and over.
+        print(f"Stopped early: {response.stop_reason}")
+        break</code></pre></section>
+<section id="agent-loop-2"><h3>agent-loop-2</h3><p>Lesson script with the dotenv import commented out. <code>tool_use</code>, then <code>end_turn</code>. Shows one completed <a class="gl" href="glossary.html#tool">tool</a> call; does not show the advice is right.</p><pre data-src="runs/agent-loop-2/RUN.md" tabindex="0"><code># Run agent-loop-2
+
+| | |
+|---|---|
+| Actor | owner |
+| Started / finished (UTC) | times omitted |
+| Exit code | 0 |
+| Status | completed |
+
+Command: `run.sh`. Scripts as run: `actor/`. Configuration references: `config.md`. Output: `output.txt`.
+</code></pre><pre data-src="runs/agent-loop-2/run.sh" tabindex="0"><code>#!/usr/bin/env bash
+# run from: &lt;repo&gt;/learning/training-api-worker/public
+~/VENV-ROOT/venvs/agent-training/bin/python code/agent_loop.py
+</code></pre><pre data-src="runs/agent-loop-2/config.md" tabindex="0"><code>- os: macOS 27.2.1 arm64
+- git commit of this repository: (id omitted)
+- environment variable names referenced: 
+- model ids referenced: claude-sonnet-5 
+</code></pre><pre data-src="runs/agent-loop-2/output.txt" tabindex="0"><code>Stop reason: tool_use
+Tool call: get_weather {'city': 'Austin'} -&gt; Weather in Austin: 95F, sunny
+Stop reason: end_turn
+It's 95°F and sunny in Austin today — hot and bright! Here's what I'd suggest wearing:
+
+- **Lightweight, breathable clothing**: Cotton or linen t-shirts, tank tops, or loose-fitting shirts
+- **Shorts or lightweight pants**: Skip anything heavy or tight
+- **Light colors**: They reflect heat better than dark colors
+- **Sunglasses**: Essential for the bright sun
+- **A hat or cap**: Helps protect your face and head from direct sun
+- **Sunscreen**: Don't forget to apply it, especially if you'll be outside for a while
+- **Comfortable sandals or breathable shoes**: Keep your feet cool
+
+Stay hydrated too — 95°F can get intense, especially with direct sun exposure. If you'll be outside for extended periods, consider seeking shade during peak afternoon hours.
+</code></pre><pre data-src="runs/agent-loop-2/actor/agent_loop.py" tabindex="0"><code>import anthropic
+# from dotenv import load_dotenv
+
+# load_dotenv(".env.local")  # loads ANTHROPIC_API_KEY
+client = anthropic.Anthropic()
+
+# The tools array tells Claude what's available:
+# a name, a description, and a JSON schema for the inputs.
+tools = [
+    {
+        "name": "get_weather",
+        "description": "Get the current weather for a city.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "description": "The city to get weather for",
+                }
+            },
+            "required": ["city"],
+        },
+    }
+]
+
+# run_tool is just a hardcoded lookup.
+# In a real app, this would hit your database, an API, whatever.
+def run_tool(name, tool_input):
+    if name == "get_weather":
+        return f"Weather in {tool_input['city']}: 95F, sunny"
+    raise ValueError(f"Unknown tool: {name}")
+
+messages = [
+    {"role": "user", "content": "What should I wear in Austin today?"}
+]
+
+# The agent loop. Each iteration sends messages to Claude
+# and switches on the response's stop reason.
+while True:
+    response = client.messages.create(
+        model="claude-sonnet-5",
+        max_tokens=1024,
+        tools=tools,
+        messages=messages,
+    )
+
+    print(f"Stop reason: {response.stop_reason}")
+
+    if response.stop_reason == "end_turn":
+        # Claude is done. Print the final text and break.
+        for block in response.content:
+            if block.type == "text":
+                print(block.text)
+        break
+
+    elif response.stop_reason == "tool_use":
+        # Find the tool use blocks in the response and run each one.
+        tool_results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                result = run_tool(block.name, block.input)
+                print(f"Tool call: {block.name} {block.input} -&gt; {result}")
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": result,
+                    }
+                )
+
+        # Push the assistant's response and our tool results
+        # back into messages, then loop again so Claude can answer.
+        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "user", "content": tool_results})
+
+    else:
+        # Any other stop reason, such as max_tokens or refusal.
+        # Nothing in messages has changed, so stop here. Looping
+        # again would pay for the same request over and over.
+        print(f"Stopped early: {response.stop_reason}")
+        break</code></pre></section>
+<section id="agent-loop-3"><h3>agent-loop-3</h3><p><a class="gl" href="glossary.html#model">Model</a> changed to Haiku and a cap of 10 turns added. Same two <a class="gl" href="glossary.html#stop-reason">stop reasons</a>. Does not show the cap works: it was not reached.</p><pre data-src="runs/agent-loop-3/RUN.md" tabindex="0"><code># Run agent-loop-3
+
+| | |
+|---|---|
+| Actor | owner |
+| Started / finished (UTC) | times omitted |
+| Exit code | 0 |
+| Status | completed |
+
+Command: `run.sh`. Scripts as run: `actor/`. Configuration references: `config.md`. Output: `output.txt`.
+</code></pre><pre data-src="runs/agent-loop-3/run.sh" tabindex="0"><code>#!/usr/bin/env bash
+# run from: &lt;repo&gt;/learning/training-api-worker/public
+~/VENV-ROOT/venvs/agent-training/bin/python code/agent_loop.py
+</code></pre><pre data-src="runs/agent-loop-3/config.md" tabindex="0"><code>- os: macOS 27.2.1 arm64
+- git commit of this repository: (id omitted)
+- environment variable names referenced: 
+- model ids referenced: claude-haiku-5-5 
+</code></pre><pre data-src="runs/agent-loop-3/output.txt" tabindex="0"><code>Stop reason: tool_use
+Tool call: get_weather {'city': 'Austin'} -&gt; Weather in Austin: 95F, sunny
+Stop reason: end_turn
+It's 95°F and sunny in Austin, so dress for heat and sun:
+
+- **Light, breathable fabrics** like cotton or linen, in loose fits that let air move.
+- **Light colors**, which reflect more heat than dark ones.
+- **Shorts or a skirt**, and a short-sleeve shirt or tank top.
+- **Sunglasses, a hat, and sunscreen** (SPF 30+), since the sun is strong.
+- **Comfortable sandals or breathable shoes.** Avoid heavy boots.
+
+If you'll be outside for long stretches, bring water and plan shade or indoor breaks during the hottest part of the afternoon.
+</code></pre><pre data-src="runs/agent-loop-3/actor/agent_loop.py" tabindex="0"><code>import anthropic
+# from dotenv import load_dotenv
+
+# load_dotenv(".env.local")  # loads ANTHROPIC_API_KEY
+client = anthropic.Anthropic()
+
+# The tools array tells Claude what's available:
+# a name, a description, and a JSON schema for the inputs.
+tools = [
+    {
+        "name": "get_weather",
+        "description": "Get the current weather for a city.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "description": "The city to get weather for",
+                }
+            },
+            "required": ["city"],
+        },
+    }
+]
+
+# run_tool is just a hardcoded lookup.
+# In a real app, this would hit your database, an API, whatever.
+def run_tool(name, tool_input):
+    if name == "get_weather":
+        return f"Weather in {tool_input['city']}: 95F, sunny"
+    raise ValueError(f"Unknown tool: {name}")
+
+messages = [
+    {"role": "user", "content": "What should I wear in Austin today?"}
+]
+
+# The agent loop. Each iteration sends messages to Claude
+# and switches on the response's stop reason.
+# while True:
+for turn in range(10): #To not rely upon WHile loop break
+    response = client.messages.create(
+        model="claude-haiku-5-5",
+        max_tokens=1024,
+        tools=tools,
+        messages=messages,
+    )
+
+    print(f"Stop reason: {response.stop_reason}")
+
+    if response.stop_reason == "end_turn":
+        # Claude is done. Print the final text and break.
+        for block in response.content:
+            if block.type == "text":
+                print(block.text)
+        break
+
+    elif response.stop_reason == "tool_use":
+        # Find the tool use blocks in the response and run each one.
+        tool_results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                result = run_tool(block.name, block.input)
+                print(f"Tool call: {block.name} {block.input} -&gt; {result}")
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": result,
+                    }
+                )
+
+        # Push the assistant's response and our tool results
+        # back into messages, then loop again so Claude can answer.
+        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "user", "content": tool_results})
+
+    else:
+        # Any other stop reason, such as max_tokens or refusal.
+        # Nothing in messages has changed, so stop here. Looping
+        # again would pay for the same request over and over.
+        print(f"Stopped early: {response.stop_reason}")
+        break</code></pre></section>
+<h2>The script as it is now</h2>
+<p>The same as the script saved in the last kit. It is published as a file, <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson04/scripts/agent_loop.py"><code>scripts/agent_loop.py</code></a>, with a header comment that says whose code it is; the lines below are the file without that header.</p>
+<pre data-src="code/agent_loop.py" tabindex="0"><code>import anthropic
+# from dotenv import load_dotenv
+
+# load_dotenv(".env.local")  # loads ANTHROPIC_API_KEY
+client = anthropic.Anthropic()
+
+# The tools array tells Claude what's available:
+# a name, a description, and a JSON schema for the inputs.
+tools = [
+    {
+        "name": "get_weather",
+        "description": "Get the current weather for a city.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "description": "The city to get weather for",
+                }
+            },
+            "required": ["city"],
+        },
+    }
+]
+
+# run_tool is just a hardcoded lookup.
+# In a real app, this would hit your database, an API, whatever.
+def run_tool(name, tool_input):
+    if name == "get_weather":
+        return f"Weather in {tool_input['city']}: 95F, sunny"
+    raise ValueError(f"Unknown tool: {name}")
+
+messages = [
+    {"role": "user", "content": "What should I wear in Austin today?"}
+]
+
+# The agent loop. Each iteration sends messages to Claude
+# and switches on the response's stop reason.
+# while True:
+for turn in range(10): #To not rely upon WHile loop break
+    response = client.messages.create(
+        model="claude-haiku-5-5",
+        max_tokens=1024,
+        tools=tools,
+        messages=messages,
+    )
+
+    print(f"Stop reason: {response.stop_reason}")
+
+    if response.stop_reason == "end_turn":
+        # Claude is done. Print the final text and break.
+        for block in response.content:
+            if block.type == "text":
+                print(block.text)
+        break
+
+    elif response.stop_reason == "tool_use":
+        # Find the tool use blocks in the response and run each one.
+        tool_results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                result = run_tool(block.name, block.input)
+                print(f"Tool call: {block.name} {block.input} -&gt; {result}")
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": result,
+                    }
+                )
+
+        # Push the assistant's response and our tool results
+        # back into messages, then loop again so Claude can answer.
+        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "user", "content": tool_results})
+
+    else:
+        # Any other stop reason, such as max_tokens or refusal.
+        # Nothing in messages has changed, so stop here. Looping
+        # again would pay for the same request over and over.
+        print(f"Stopped early: {response.stop_reason}")
+        break</code></pre>
+</main>
+<footer class="wrap"><p>Assembled in December 2026 from the lesson page, public documentation, the run kits, the session log and the learner's notes. Written by an agent for the learner.</p></footer>
+</body>
+</html>

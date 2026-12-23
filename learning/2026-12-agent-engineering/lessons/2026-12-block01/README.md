@@ -12,9 +12,15 @@ A written record of lesson 1 of block 1 of the December 2026 agent-engineering p
 
 Read the [handbook as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-block01/docs/index.html).
 
+Lesson 4 of the same block, the agent loop, has its own [handbook](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson04/docs/index.html); it links back to this one.
+
 ## Run the scripts
 
-From a clone of the repository, in this folder: `scripts/setup_venv.sh` makes a Python 3.13 virtual environment, then `scripts/run.sh setup_check.py setup-check` and `scripts/run.sh first_call.py first-call` run the two lesson scripts and save their output under `scripts/evidence/`. You need `python3.13` on your PATH and an Anthropic API key in the environment variable `ANTHROPIC_API_KEY`; the second script makes a paid request. The handbook's quickstart gives the steps and says what was run, and by whom.
+Follow the handbook's quickstart, [section 3, part A (steps 1 to 4) and part B](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-block01/docs/index.html#section-3-part-a): **part A, set up the environment:** (1) clone the repository and `cd` into this folder; (2) have `python3.13` on your PATH; (3) run `scripts/setup_venv.sh`, which makes a Python 3.13 virtual environment; (4) set `ANTHROPIC_API_KEY` in your environment. **Part B, run the checks:** `scripts/run.sh setup_check.py setup-check` and `scripts/run.sh first_call.py first-call` run the two lesson scripts and save their output under `scripts/evidence/`. You need an Anthropic API key; the second script makes a paid request. The handbook's quickstart says what was run, and by whom.
+
+## Course code
+
+`scripts/first_call.py` is adapted from the request example of the course's lesson 1. The course's code in it is the course provider's and is not covered by this repository's licences; see the NOTICE file at the root of the repository.
 
 ## Limits
 

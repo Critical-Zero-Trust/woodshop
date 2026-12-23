@@ -12,7 +12,7 @@
 <header><div class="wrap">
 <p class="kicker">Training handbook. Lesson 1, block 1, so far. December 2026</p>
 <h1>Run evidence</h1>
-<nav aria-label="Handbook pages"><ul><li><a href="index.html">Handbook</a></li><li><a href="background.html">Lessons and course</a></li><li><a href="parameters.html">Parameters</a></li><li><a href="evidence.html" aria-current=page>Run evidence</a></li><li><a href="problems.html">What went wrong</a></li><li><a href="scripts.html">Scripts</a></li></ul></nav>
+<nav aria-label="Handbook pages"><ul><li><a href="index.html">Handbook</a></li><li><a href="background.html">Lessons and course</a></li><li><a href="parameters.html">Parameters</a></li><li><a href="evidence.html" aria-current=page>Run evidence</a></li><li><a href="problems.html">What went wrong</a></li><li><a href="scripts.html">Scripts</a></li><li><a href="https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson04/docs/index.html">Lesson 4: agent loop</a></li></ul></nav>
 </div></header>
 <main id="main" class="wrap">
 
@@ -65,7 +65,7 @@ claude-haiku-4-5-20251001
 </code></pre>
 <p><strong>Shows:</strong> the script listed these <a class="gl" href="glossary.html#model">model</a><a class="gl-x" href="https://platform.claude.com/docs/en/models/overview" aria-label="model: Claude documentation">↗</a> ids and SDK 2.22.0 on that run. <strong>Does not show:</strong> that any <a class="gl" href="glossary.html#model">model</a> answers a request. As published, <code>config.md</code> leaves out the interpreter line (see the note above); the run used the Python 3.13 virtual environment named in <code>run.sh</code>. Verdict: unproven, no negative control.</p>
 <h2>The cutoff control pair</h2>
-<p>Run by the owner. The saved scripts differ in the <code>max_tokens</code> line only. One run each. The cut reply had partial text and <code>thinking_tokens</code> 0, unlike run 07, where all 20 <a class="gl" href="glossary.html#token">tokens</a> went to <a class="gl" href="glossary.html#thinking">thinking</a> and no text came back. <a class="gl" href="glossary.html#agent-loop">Agent loop</a><a class="gl-x" href="https://code.claude.com/docs/en/glossary#agentic-loop" aria-label="agent loop: Claude documentation">↗</a> kits are in the lesson 4 handbook (not published here).</p>
+<p>Run by the owner. The saved scripts differ in the <code>max_tokens</code> line only. One run each. The cut reply had partial text and <code>thinking_tokens</code> 0, unlike run 07, where all 20 <a class="gl" href="glossary.html#token">tokens</a> went to <a class="gl" href="glossary.html#thinking">thinking</a> and no text came back. <a class="gl" href="glossary.html#agent-loop">Agent loop</a><a class="gl-x" href="https://code.claude.com/docs/en/glossary#agentic-loop" aria-label="agent loop: Claude documentation">↗</a> kits are in the <a href="https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson04/docs/evidence.html">lesson 4 handbook</a>.</p>
 <h3 id="cut">cutoff</h3><pre data-src="runs/cutoff/RUN.md" tabindex="0"><code># Run cutoff
 
 | | |

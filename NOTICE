@@ -5,5 +5,11 @@ Code in this repository is licensed under the Apache License, Version 2.0. See L
 Prose in this repository is licensed under the Creative Commons Attribution 4.0 International
 License (CC BY 4.0). See LICENSE-docs.
 
-The names of courses, products and services belong to their owners. Course content is linked,
-not copied.
+The names of courses, products and services belong to their owners. Course names and content are linked, not copied,
+with these exceptions. (1) The lesson 4 script scripts/agent_loop.py, which is published as a file, and the listings
+of it in the documentation of the lesson 4 handbook reproduce the code of the course's own published
+example script, so that the handbook stays readable if the course changes; the file carries a header
+saying so. (2) The Block 1 script first_call.py, and the copies of it in the Block 1
+documentation, are adapted from the request example of the course's lesson 1. The course's code in
+both is the course provider's, as published in the course; it is not covered by the Apache License 2.0
+or by CC BY 4.0 of this repository.
