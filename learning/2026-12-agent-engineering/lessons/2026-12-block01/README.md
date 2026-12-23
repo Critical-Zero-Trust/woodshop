@@ -14,7 +14,7 @@ Read the [handbook as a web page](https://critical-zero-trust.github.io/woodshop
 
 ## Run the scripts
 
-From a clone of the repository, in this folder: `scripts/setup_venv.sh` makes a Python 3.13 virtual environment, then `scripts/run.sh setup_check.py setup-check` and `scripts/run.sh first_call.py first-call` run the two lesson scripts and save their output under `scripts/evidence/`. You need `python3.13` on your PATH and an Anthropic API key in the environment variable `ANTHROPIC_API_KEY`; the second script makes a paid request. The handbook's quickstart gives the steps and says which of the scripts the author ran.
+From a clone of the repository, in this folder: `scripts/setup_venv.sh` makes a Python 3.13 virtual environment, then `scripts/run.sh setup_check.py setup-check` and `scripts/run.sh first_call.py first-call` run the two lesson scripts and save their output under `scripts/evidence/`. You need `python3.13` on your PATH and an Anthropic API key in the environment variable `ANTHROPIC_API_KEY`; the second script makes a paid request. The handbook's quickstart gives the steps and says what was run, and by whom.
 
 ## Limits
 
