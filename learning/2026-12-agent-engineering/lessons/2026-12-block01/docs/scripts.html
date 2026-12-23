@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the scripts do and why | Block 1 handbook</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="glossary.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<p class="kicker">Training handbook. Lesson 1, block 1, so far. December 2026</p>
+<h1>What the scripts do and why</h1>
+<nav aria-label="Handbook pages"><ul><li><a href="index.html">Handbook</a></li><li><a href="background.html">Lessons and course</a></li><li><a href="parameters.html">Parameters</a></li><li><a href="evidence.html">Run evidence</a></li><li><a href="problems.html">What went wrong</a></li><li><a href="scripts.html" aria-current=page>Scripts</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+
+<p class="note">The script was edited between runs and earlier versions were not saved. What follows is the current content, not necessarily what produced any particular run.</p>
+<p>These are the real files of the public repository, in the <code>scripts/</code> folder of this lesson; each section below links its file. Each reading copy was compared with its file byte for byte when this page was made. <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/first_call.py"><code>scripts/first_call.py</code></a> and <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/setup_check.py"><code>scripts/setup_check.py</code></a> are the author's current files, copied unchanged. <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/setup_venv.sh"><code>scripts/setup_venv.sh</code></a> and <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/requirements.txt"><code>scripts/requirements.txt</code></a> are new, and <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh"><code>scripts/run.sh</code></a> is the author's earlier runner, adapted for this publication (interpreter, folders and the Python 3.13 check). The <a href="index.html">quickstart</a> says which of them the author ran.</p>
+<h2>first_call.py</h2>
+<pre data-src="scripts/first_call.py" tabindex="0"><code>import anthropic
+
+client = anthropic.Anthropic()
+
+TONE_AND_GUIDELINES="warm, concise"
+ticket_content="how many trees in a forest?"
+
+response = client.messages.create(
+    model="claude-haiku-5-5",   # Haiku: a good fit for a simple drafting task
+    max_tokens=2048,
+    system=TONE_AND_GUIDELINES,
+    messages=[
+        {"role": "user", "content": ticket_content}
+    ],
+)
+
+#draft = "".join(block.text for block in response.content if block.type == "text")
+
+for block in response.content:
+	print(block.type)
+	if block.type == "text":
+		print(block.text)
+
+print(response.stop_reason)
+print(response.usage)
+</code></pre>
+<h3>Why it is written this way</h3>
+<ul>
+<li><code>anthropic.Anthropic()</code> takes no argument, so the key never appears in the code.</li>
+<li><code>TONE_AND_GUIDELINES</code> and <code>ticket_content</code> keep instructions and input apart: the worker will swap the input (a brief) and keep the instructions.</li>
+<li><code>max_tokens=2048</code> leaves room for <a class="gl" href="glossary.html#thinking">thinking</a><a class="gl-x" href="https://platform.claude.com/docs/en/build-with-claude/thinking" aria-label="thinking: Claude documentation">↗</a> and the reply. The cutoff tests used 20.</li>
+<li>The trailing comment on the <a class="gl" href="glossary.html#model">model</a><a class="gl-x" href="https://platform.claude.com/docs/en/models/overview" aria-label="model: Claude documentation">↗</a> line describes the choice: cheap <a class="gl" href="glossary.html#model">model</a>, simple job.</li>
+<li>The commented-out <code>draft = ...</code> line is lesson 1's way of joining text. The loop replaced it so every block type is visible.</li>
+<li><code>stop_reason</code> and <code>usage</code> are printed so each saved run can be checked and costed.</li>
+</ul>
+<p>Real file: <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/first_call.py"><code>scripts/first_call.py</code></a> in the public repository.</p>
+<h2>run.sh</h2>
+<pre data-src="scripts/run.sh" tabindex="0"><code>#!/bin/bash
+# Run one lesson script and save its output as numbered evidence, from any folder.
+# Usage: scripts/run.sh &lt;file.py&gt; &lt;label&gt;     e.g. scripts/run.sh first_call.py first-call
+# Uses the Python 3.13 virtual environment made by scripts/setup_venv.sh (../.venv); set PY to use another
+# Python 3.13 interpreter. The output is saved in evidence/ next to this script.
+set -u
+HERE="$(cd "$(dirname "$0")" &amp;&amp; pwd)" || exit 1
+cd "$HERE" || exit 1
+[ $# -eq 2 ] || { echo "usage: run.sh &lt;file.py&gt; &lt;label&gt;" &gt;&amp;2; exit 2; }
+[ -f "$1" ] || { echo "run.sh: no script named $1 in $HERE" &gt;&amp;2; exit 2; }
+case "$2" in
+  ""|*[!A-Za-z0-9._-]*) echo "run.sh: the label may hold only letters, digits, dot, underscore and hyphen" &gt;&amp;2; exit 2 ;;
+esac
+PY="${PY:-$HERE/../.venv/bin/python}"
+[ -x "$PY" ] || { echo "run.sh: no interpreter at $PY. Run scripts/setup_venv.sh first, or set PY to a Python 3.13 interpreter." &gt;&amp;2; exit 2; }
+ver="$("$PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2&gt;/dev/null)"
+[ "$ver" = "3.13" ] || { echo "run.sh: $PY is Python ${ver:-of unknown version}, not 3.13. This lesson runs on Python 3.13 only; run scripts/setup_venv.sh." &gt;&amp;2; exit 2; }
+mkdir -p evidence
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+last="$(ls evidence | sed -n 's/^\([0-9][0-9]\)-.*/\1/p' | sort | tail -1)"
+out="$(printf 'evidence/%02d-%s.txt' $((10#${last:-0} + 1)) "$2")"
+"$PY" "$1" &gt;"$tmp" 2&gt;&amp;1
+rc=$?
+{
+  echo "# $(date '+%Y-%m-%d %H:%M %Z')  $1"
+  cat "$tmp"
+  echo "exit $rc"
+} | sed "s|$HOME|~|g" | tee "$out"
+echo "saved: scripts/$out"
+exit $rc
+</code></pre>
+<h3>Why it is written this way</h3>
+<ul>
+<li><code>cd</code> to the script's own folder removes the wrong-folder failure, so it runs from any folder.</li>
+<li><code>set -u</code>, the argument check and the label check (letters, digits, dot, underscore and hyphen) stop a half-specified run and keep the saved file inside <code>evidence/</code>.</li>
+<li>The interpreter is <code>../.venv/bin/python</code>, the environment that <code>setup_venv.sh</code> makes. <code>PY</code> can name another interpreter, but the script refuses any that is not Python 3.13.</li>
+<li>The number is the highest existing one plus one, so earlier evidence is not overwritten.</li>
+<li>The output and the exit code are saved in the file (<code>exit $rc</code>), so a failure is visible later, and <code>run.sh</code> exits with the script's own exit code.</li>
+<li><code>sed</code> replaces the home folder path, so evidence is closer to publishable. It does not remove other names.</li>
+</ul>
+<p>Real file: <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh"><code>scripts/run.sh</code></a> in the public repository.</p>
+<h2>setup_check.py</h2>
+<pre data-src="scripts/setup_check.py" tabindex="0"><code>import anthropic
+
+print("anthropic", anthropic.__version__)
+for m in anthropic.Anthropic().models.list():
+    print(m.id)
+</code></pre>
+<p>Prints the SDK version and the <a class="gl" href="glossary.html#model">model</a> ids, so a missing package or key shows before a paid request. Used in run kit <code>setup-check</code>.</p>
+<p>Real file: <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/setup_check.py"><code>scripts/setup_check.py</code></a> in the public repository.</p>
+<h2>setup_venv.sh</h2>
+<pre data-src="scripts/setup_venv.sh" tabindex="0"><code>#!/bin/bash
+# Make the lesson's Python 3.13 virtual environment and install the one package it needs.
+# The environment is created in the lesson folder, next to scripts/, as .venv
+# Usage: scripts/setup_venv.sh        (run it from any folder)
+set -eu
+HERE="$(cd "$(dirname "$0")" &amp;&amp; pwd)"
+LESSON="$(dirname "$HERE")"
+if ! command -v python3.13 &gt;/dev/null 2&gt;&amp;1; then
+  echo "setup_venv.sh: python3.13 is not on PATH. Install Python 3.13 and run this again." &gt;&amp;2
+  exit 2
+fi
+ver="$(python3.13 --version 2&gt;&amp;1)"
+case "$ver" in
+  "Python 3.13."*) ;;
+  *) echo "setup_venv.sh: python3.13 reports '$ver'; Python 3.13.x is required." &gt;&amp;2; exit 2 ;;
+esac
+python3.13 -m venv "$LESSON/.venv"
+"$LESSON/.venv/bin/python" -m pip install --quiet --disable-pip-version-check -r "$HERE/requirements.txt"
+echo "interpreter: $("$LESSON/.venv/bin/python" --version 2&gt;&amp;1)"
+echo "anthropic:   $("$LESSON/.venv/bin/python" -c 'import anthropic; print(anthropic.__version__)')"
+echo "virtual environment: $LESSON/.venv"
+</code></pre>
+<h3>Why it is written this way</h3>
+<ul>
+<li>It needs <code>python3.13</code> on the PATH and stops with exit code 2 and a message if it is missing or is not Python 3.13.x, so no other version is used by accident.</li>
+<li>It makes the environment in <code>.venv</code> in the lesson folder, which the repository ignores, and installs only <code>requirements.txt</code>.</li>
+<li>It prints the interpreter version and the anthropic version, so a wrong setup shows before a paid request.</li>
+</ul>
+<p>Real file: <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/setup_venv.sh"><code>scripts/setup_venv.sh</code></a> in the public repository.</p>
+<h2>requirements.txt</h2>
+<pre data-src="scripts/requirements.txt" tabindex="0"><code>anthropic==2.22.0
+</code></pre>
+<p>It pins the SDK version that the saved runs used. Real file: <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/requirements.txt"><code>scripts/requirements.txt</code></a> in the public repository.</p>
+<p>The <a href="index.html">quickstart</a> shows how to run the scripts from a clone of the public repository and which of them the author ran.</p>
+</main>
+<footer class="wrap"><p>Assembled in December 2026 from the session log, the scripts, the saved run output and the run kits. Written by an agent for the learner. Times and figures that were not saved are marked "not recorded". Values that were saved but are left out of this published copy (times of day, the day in file names and run ids, one commit id) are marked "omitted".</p></footer>
+</body>
+</html>

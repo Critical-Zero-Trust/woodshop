@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>session-log.md</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="glossary.css"></head><body><main><p><a href="index.html">Back to handbook</a></p><h1>session-log.md</h1><p>Copy of the source file as text, taken when this page was made. References to files that are not part of this handbook are shown as plain text, except the scripts, which are linked to the public repository (in the author's repository they were in <code>code/</code>; in the public repository they are in <code>scripts/</code>). Key: not recorded = the value was never saved; omitted = saved, but left out of this published copy.</p><pre style="white-space:pre-wrap"># Session log: API-level worker
+
+One section per session, newest last. Template: `templates/session-log.md` in the learning root.
+
+## Session in December 2026, block 1: Claude Platform 101, first half
+
+Plan block: API calls, model choice and the agent loop written by hand.
+
+| | |
+|---|---|
+| Start / stop | not recorded |
+| Hands-on / waiting / documentation (min) | lesson 4: hands-on 5 (owner&#x27;s figure); waiting and documentation not given; lessons 1 to 3 not given |
+| Lesson 4 minutes, as the owner gave them | &quot;lesson 4: 10 minutes reading / watching video, 5 minutes hand on, 10 mintues thinking&quot;: reading / watching 10, hands-on 5, thinking 10 (the owner&#x27;s own category), 25 in total |
+| Who | owner, agent |
+
+### Activity and commands
+
+| Time | Who | Command or action | Result | Evidence |
+|---|---|---|---|---|
+| not recorded | agent | Setup check before the lesson: SDK version, key read from the environment, model ids | SDK 2.22.0 reads the key; `claude-haiku-5-5` and `claude-sonnet-5-5` are listed | as reported to the agent; command output not saved |
+| in the file header (time omitted) | agent | Setup check output saved: SDK version and model id list (ids listed; no message sent in the saved output) | exit 0 | 00 |
+| not recorded (a file save time exists and is omitted) | owner | <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/first_call.py">scripts/first_call.py</a> before it existed | failed: file not found | 01 |
+| not recorded | owner | Run meant to be 02, started outside the author's working folder for the scripts, twice | failed: file not found; `tee` failed too | none saved |
+| not recorded (a file save time exists and is omitted) | owner | <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/first_call.py">scripts/first_call.py</a> | text reply; no stop_reason or usage printed | 03 |
+| not recorded (a file save time exists and is omitted) | owner | <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/first_call.py">scripts/first_call.py</a>, labelled Haiku | text reply; no stop_reason or usage printed | 04 |
+| not recorded | owner | A run meant as Sonnet, from the wrong folder | failed the same way | not saved |
+| not recorded | agent | Wrote an earlier version of <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh">scripts/run.sh</a> | runs from any folder, numbers and saves output | <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh">scripts/run.sh</a> |
+| in the file header (time omitted) | not recorded | <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh">scripts/run.sh</a> <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/first_call.py">first_call.py</a> sonnet | end_turn, 23 in / 352 out (144 thinking), exit 0 | 05 |
+| in the file header (time omitted) | not recorded | <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh">scripts/run.sh</a> <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/first_call.py">first_call.py</a> haiku | end_turn, 23 in / 343 out (159 thinking), exit 0 | 06 |
+| in the file header (time omitted) | not recorded | <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh">scripts/run.sh</a> <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/first_call.py">first_call.py</a> cutoff, `max_tokens=20` on purpose | max_tokens, 23 in / 20 out (all thinking), no text block, exit 0 | 07 |
+| not recorded | agent | Built the HTML handbook from the scripts and evidence; read the six lesson pages and public pricing, effort and thinking docs; no Messages API call | done | <a href="index.html">handbook</a> |
+| omitted | agent | `tools/runkit training-api-worker setup-check` with <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/setup_check.py">scripts/setup_check.py</a>, the first run kit | exit 0; SDK 2.22.0 and model ids listed | setup-check |
+| not recorded | agent | Owner added the run-kit rule (every action kept as actor scripts plus evidence in one folder) and the documentation structure | applies from now; runs 01 to 07 predate it and their exact actor versions were not saved | relayed to the agent |
+| not recorded | agent | Restructured the handbook: problem, property proven, quickstart, how the proof works, limits; ran a local page checker (not published, so not checkable here), including one planted-fault control. Not run through runkit | four properties listed, all unproven | <a href="index.html">handbook</a> |
+| omitted | owner | Cutoff control pair through runkit: `max_tokens` 20, then 2048 | max_tokens with partial text, 0 thinking tokens (unlike run 07); then end_turn, 291 out (156 thinking) | cutoff, full |
+| omitted | owner | `code/agent_loop.py` (lesson 4 script) | failed, exit 1: `dotenv` not installed | agent-loop-1 |
+| omitted | owner | Same, dotenv import commented out, `claude-sonnet-5` | tool_use then end_turn: first tool call end to end | agent-loop-2 |
+| omitted | owner | Changed to `claude-haiku-5-5` and `for turn in range(10)` | tool_use then end_turn; cap not reached | agent-loop-3 |
+| not recorded | owner | Whiteboard drawing of an agent mental model, two points and nine questions | drawing converted to Mermaid; the wording of the points and questions arrived later (next rows) | mental model |
+| not recorded | agent | Built the lesson 4 handbook, updated block 1 pages, read public documentation, ran the local page checker (not published). No API call, not run through runkit | checker passes; points and questions incomplete at that point | lesson 4 |
+| not recorded | agent | Inserted the owner&#x27;s two points and nine questions verbatim with sourced answers; rebuilt and re-checked | checker passes; answers not independently reviewed | points and questions |
+
+### What went well
+
+- `stop_reason` and `usage` were added to the script, so runs 05 to 07 can be costed and checked.
+- The output-limit cutoff was forced on purpose and captured.
+
+### What went wrong
+
+| Problem | Cause | Fix | Time lost |
+|---|---|---|---|
+| `agent_loop.py` import failed | `python-dotenv` not installed | import commented out; key comes from the environment | not recorded |
+| File not found, run meant to be 02 (twice) and a later Sonnet attempt | run from outside the author's working folder for the scripts; `tee` failed for the same reason, so no 02 file | <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh">scripts/run.sh</a> changes to its own folder | not recorded |
+| Run 01 failed | script did not exist yet | script written | not recorded |
+| Early script: undefined names, bare expressions, `if &quot;text&quot;:` always true | fragments without their surroundings (seen in review, never run in that state) | checks `block.type == &quot;text&quot;` | not recorded |
+| Runs 03 and 04 have no usage data | print lines missing | added before run 05 | not recorded |
+| Folder-based workflow from an agent broke when the terminal tab changed | relied on the current folder | <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh">scripts/run.sh</a> | not recorded |
+| Script edited between runs, earlier versions not kept | no snapshot per run | open | not recorded |
+
+### Resources used
+
+| Resource | Amount or version |
+|---|---|
+| Models and tokens (in / out) | `claude-sonnet-5-5` 23 / 352 (run 05); `claude-haiku-5-5` 23 / 343 (06) and 23 / 20 (07); runs 03, 04 not recorded. Model ids come from the session account and labels; the script does not print them |
+| API cost | 05 to 07 computed from tokens at list rates: $0.003752; 03 and 04 not recorded |
+| Tools and packages | Python 3.13, anthropic 2.22.0, <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh">scripts/run.sh</a>, `tools/runkit`; key read from an environment variable |
+| Course lessons | <a href="https://academy.claude.com/courses/claude-platform-101">Claude Platform 101</a>: lessons 1 to 3 material used in runs; lesson 4 read and run (owner&#x27;s minutes above); lessons 5 and 6 not confirmed |
+
+### Not done, not tested, open questions
+
+- <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/first_call.py">scripts/first_call.py</a> is back at `max_tokens=2048`.
+- `agent_loop.py` that ran is essentially the lesson&#x27;s script, not written from scratch; the weather tool is fake; reaching the cap ends silently; an unknown tool raises instead of returning `is_error`.
+- The owner&#x27;s points and questions are kept in a questions file of the lesson 4 handbook (not published here); those marked &quot;partly&quot; rest in part on judgment or untested ground.
+- Start and stop times not given; waiting and documentation minutes not given; no minutes for lessons 1 to 3.
+- No quality comparison and no repeated runs.
+- Open question for the owner: how many times more did run 05 cost than run 06, and why not exactly the price ratio?
+- No property has an automated test; one has a hand-compared control pair; every listed property is unproven.
+- No saved file records the virtual environment&#x27;s own version; the owner states it is Python 3.13.
+
+</pre></main></body></html>
