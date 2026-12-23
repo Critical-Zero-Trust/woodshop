@@ -1,0 +1,3 @@
+# the lesson's virtual environment and the evidence the scripts save
+.venv/
+scripts/evidence/

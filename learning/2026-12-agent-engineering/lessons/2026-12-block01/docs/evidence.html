@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run evidence | Block 1 handbook</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="glossary.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<p class="kicker">Training handbook. Lesson 1, block 1, so far. December 2026</p>
+<h1>Run evidence</h1>
+<nav aria-label="Handbook pages"><ul><li><a href="index.html">Handbook</a></li><li><a href="background.html">Lessons and course</a></li><li><a href="parameters.html">Parameters</a></li><li><a href="evidence.html" aria-current=page>Run evidence</a></li><li><a href="problems.html">What went wrong</a></li><li><a href="scripts.html">Scripts</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+
+<p>Rates per million <a class="gl" href="glossary.html#token">tokens</a><a class="gl-x" href="https://platform.claude.com/docs/en/about-claude/glossary#tokens" aria-label="token: Claude documentation">↗</a>, input then output: Haiku 5.5 $0.10 and $0.50 (<a class="gl" href="glossary.html#prompt">prompts</a><a class="gl-x" href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview" aria-label="prompt: Claude documentation">↗</a> up to 100,000 <a class="gl" href="glossary.html#token">tokens</a>); Sonnet 5.5 $2 and $10, from the <a href="https://platform.claude.com/docs/en/about-claude/pricing">pricing page</a> (observed in December 2026). Cost is input <a class="gl" href="glossary.html#token">tokens</a> times the input rate plus output <a class="gl" href="glossary.html#token">tokens</a> times the output rate. Output already includes <a class="gl" href="glossary.html#thinking">thinking</a><a class="gl-x" href="https://platform.claude.com/docs/en/build-with-claude/thinking" aria-label="thinking: Claude documentation">↗</a>.</p>
+<div class="scroll" tabindex="0"><table><caption><a class="gl" href="glossary.html#token">Tokens</a> and cost, computed from the saved usage lines</caption><thead><tr><th scope="col">Run</th><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th><th scope="col">of which thinking</th><th scope="col">stop_reason</th><th scope="col">Cost (USD)</th></tr></thead><tbody><tr><th scope="row">03, 04</th><td data-l="Model">not printed</td><td data-l="Input">not recorded</td><td data-l="Output">not recorded</td><td data-l="of which thinking">not recorded</td><td data-l="stop_reason">not recorded</td><td data-l="Cost (USD)">not recorded</td></tr><tr><th scope="row">05</th><td data-l="Model">Sonnet 5.5</td><td data-l="Input">23</td><td data-l="Output">352</td><td data-l="of which thinking">144</td><td data-l="stop_reason">end_turn</td><td data-l="Cost (USD)">0.003566</td></tr><tr><th scope="row">06</th><td data-l="Model">Haiku 5.5</td><td data-l="Input">23</td><td data-l="Output">343</td><td data-l="of which thinking">159</td><td data-l="stop_reason">end_turn</td><td data-l="Cost (USD)">0.0001738</td></tr><tr class="bad"><th scope="row">07</th><td data-l="Model">Haiku 5.5</td><td data-l="Input">23</td><td data-l="Output">20</td><td data-l="of which thinking">20</td><td data-l="stop_reason">max_tokens (cut off)</td><td data-l="Cost (USD)">0.0000123</td></tr><tr class="bad"><th scope="row">kit cutoff</th><td data-l="Model">Haiku 5.5</td><td data-l="Input">23</td><td data-l="Output">20</td><td data-l="of which thinking">0</td><td data-l="stop_reason">max_tokens (cut off)</td><td data-l="Cost (USD)">0.0000123</td></tr><tr><th scope="row">kit full</th><td data-l="Model">Haiku 5.5</td><td data-l="Input">23</td><td data-l="Output">291</td><td data-l="of which thinking">156</td><td data-l="stop_reason">end_turn</td><td data-l="Cost (USD)">0.0001478</td></tr></tbody></table></div>
+<p>Total for runs 05 to 07: $0.003752. Runs 03 and 04 also cost something; the amount is <strong>not recorded</strong>. These are calculations from <a class="gl" href="glossary.html#token">token</a> counts, not a billing statement.</p>
+<h2>Open question for you</h2>
+<p>How many times more did run 05 cost than run 06, and why is that not exactly the price ratio?</p>
+<details><summary>Check your answer</summary><p>About 20.5 times (0.003566 / 0.0001738). Both rates differ by exactly 20 times; the small extra is that Sonnet produced 352 output <a class="gl" href="glossary.html#token">tokens</a> against 343.</p></details>
+<h2 id="kit">Run kit: setup-check</h2>
+<p>Kept by runkit, run by an <a class="gl" href="glossary.html#agent">agent</a><a class="gl-x" href="https://code.claude.com/docs/en/agent-sdk/overview" aria-label="agent: Claude documentation">↗</a>: the command, the script as run and the output were saved together. Exit 0. The command differs from file 00 in that the actor is saved.</p>
+<p class="note"><strong>Edited for publishing:</strong> in the <code>config.md</code> captures on this page and on <a href="setup-check-config.html">its own page</a>, the line that names the interpreter is left out; the runs used the Python 3.13 virtual environment. The folder of that environment is shown as <code>&lt;venv&gt;</code> in the saved <code>run.sh</code> copies.</p>
+<h3><a href="setup-check-RUN.html">RUN.md</a></h3><pre data-src="runs/setup-check/RUN.md" tabindex="0"><code># Run setup-check
+
+| | |
+|---|---|
+| Actor | agent |
+| Started / finished (UTC) | times omitted |
+| Exit code | 0 |
+| Status | completed |
+
+Command: `run.sh`. Scripts as run: `actor/`. Configuration references: `config.md`. Output: `output.txt`.
+</code></pre><h3>run.sh</h3><pre data-src="runs/setup-check/run.sh" tabindex="0"><code>#!/usr/bin/env bash
+# run from: &lt;repo&gt;/learning/training-api-worker/public
+&lt;venv&gt;/bin/python code/setup_check.py
+</code></pre><h3>actor/setup_check.py</h3><pre data-src="runs/setup-check/actor/setup_check.py" tabindex="0"><code>import anthropic
+
+print("anthropic", anthropic.__version__)
+for m in anthropic.Anthropic().models.list():
+    print(m.id)
+</code></pre><h3><a href="setup-check-config.html">config.md</a></h3><pre data-src="runs/setup-check/config.md" tabindex="0"><code>- os: macOS 27.2.1 arm64
+- git commit of this repository: (id omitted)
+- environment variable names referenced: 
+- model ids referenced: 
+</code></pre><h3>output.txt</h3><pre data-src="runs/setup-check/output.txt" tabindex="0"><code>anthropic 2.22.0
+claude-fable-5-2
+claude-haiku-5-5
+claude-sonnet-5-5
+claude-opus-5-5
+claude-fable-5-1
+claude-opus-5
+claude-sonnet-5
+claude-fable-5
+claude-opus-4-8
+claude-opus-4-7
+claude-sonnet-4-6
+claude-opus-4-6
+claude-opus-4-5-20251101
+claude-haiku-4-5-20251001
+</code></pre>
+<p><strong>Shows:</strong> the script listed these <a class="gl" href="glossary.html#model">model</a><a class="gl-x" href="https://platform.claude.com/docs/en/models/overview" aria-label="model: Claude documentation">↗</a> ids and SDK 2.22.0 on that run. <strong>Does not show:</strong> that any <a class="gl" href="glossary.html#model">model</a> answers a request. As published, <code>config.md</code> leaves out the interpreter line (see the note above); the run used the Python 3.13 virtual environment named in <code>run.sh</code>. Verdict: unproven, no negative control.</p>
+<h2>The cutoff control pair</h2>
+<p>Run by the owner. The saved scripts differ in the <code>max_tokens</code> line only. One run each. The cut reply had partial text and <code>thinking_tokens</code> 0, unlike run 07, where all 20 <a class="gl" href="glossary.html#token">tokens</a> went to <a class="gl" href="glossary.html#thinking">thinking</a> and no text came back. <a class="gl" href="glossary.html#agent-loop">Agent loop</a><a class="gl-x" href="https://code.claude.com/docs/en/glossary#agentic-loop" aria-label="agent loop: Claude documentation">↗</a> kits are in the lesson 4 handbook (not published here).</p>
+<h3 id="cut">cutoff</h3><pre data-src="runs/cutoff/RUN.md" tabindex="0"><code># Run cutoff
+
+| | |
+|---|---|
+| Actor | owner |
+| Started / finished (UTC) | times omitted |
+| Exit code | 0 |
+| Status | completed |
+
+Command: `run.sh`. Scripts as run: `actor/`. Configuration references: `config.md`. Output: `output.txt`.
+</code></pre><pre data-src="runs/cutoff/run.sh" tabindex="0"><code>#!/usr/bin/env bash
+# run from: &lt;repo&gt;/learning/training-api-worker/public
+&lt;venv&gt;/bin/python code/first_call.py
+</code></pre><pre data-src="runs/cutoff/actor/first_call.py" tabindex="0"><code>import anthropic
+
+client = anthropic.Anthropic()
+
+TONE_AND_GUIDELINES="warm, concise"
+ticket_content="how many trees in a forest?"
+
+response = client.messages.create(
+    model="claude-haiku-5-5",   # Haiku: a good fit for a simple drafting task
+    max_tokens=20,
+    system=TONE_AND_GUIDELINES,
+    messages=[
+        {"role": "user", "content": ticket_content}
+    ],
+)
+
+#draft = "".join(block.text for block in response.content if block.type == "text")
+
+for block in response.content:
+	print(block.type)
+	if block.type == "text":
+		print(block.text)
+
+print(response.stop_reason)
+print(response.usage)
+</code></pre><pre data-src="runs/cutoff/config.md" tabindex="0"><code>- os: macOS 27.2.1 arm64
+- git commit of this repository: (id omitted)
+- environment variable names referenced: 
+- model ids referenced: claude-haiku-5-5 
+</code></pre><pre data-src="runs/cutoff/output.txt" tabindex="0"><code>text
+There's no exact count, since it depends on the forest. A rough est
+max_tokens
+Usage(cache_creation=CacheCreation(ephemeral_1h_input_tokens=0, ephemeral_5m_input_tokens=0), cache_creation_input_tokens=0, cache_read_input_tokens=0, inference_geo='global', input_tokens=23, output_tokens=20, output_tokens_details=OutputTokensDetails(thinking_tokens=0), server_tool_use=None, service_tier='standard', speed='standard')
+</code></pre><h3 id="full">full</h3><pre data-src="runs/full/RUN.md" tabindex="0"><code># Run full
+
+| | |
+|---|---|
+| Actor | owner |
+| Started / finished (UTC) | times omitted |
+| Exit code | 0 |
+| Status | completed |
+
+Command: `run.sh`. Scripts as run: `actor/`. Configuration references: `config.md`. Output: `output.txt`.
+</code></pre><pre data-src="runs/full/run.sh" tabindex="0"><code>#!/usr/bin/env bash
+# run from: &lt;repo&gt;/learning/training-api-worker/public
+&lt;venv&gt;/bin/python code/first_call.py
+</code></pre><pre data-src="runs/full/actor/first_call.py" tabindex="0"><code>import anthropic
+
+client = anthropic.Anthropic()
+
+TONE_AND_GUIDELINES="warm, concise"
+ticket_content="how many trees in a forest?"
+
+response = client.messages.create(
+    model="claude-haiku-5-5",   # Haiku: a good fit for a simple drafting task
+    max_tokens=2048,
+    system=TONE_AND_GUIDELINES,
+    messages=[
+        {"role": "user", "content": ticket_content}
+    ],
+)
+
+#draft = "".join(block.text for block in response.content if block.type == "text")
+
+for block in response.content:
+	print(block.type)
+	if block.type == "text":
+		print(block.text)
+
+print(response.stop_reason)
+print(response.usage)
+</code></pre><pre data-src="runs/full/config.md" tabindex="0"><code>- os: macOS 27.2.1 arm64
+- git commit of this repository: (id omitted)
+- environment variable names referenced: 
+- model ids referenced: claude-haiku-5-5 
+</code></pre><pre data-src="runs/full/output.txt" tabindex="0"><code>thinking
+text
+It depends on the forest. A young plantation might have a few hundred trees per hectare, while an old-growth or tropical forest can have several hundred or more per hectare, and a dense one can hold thousands of smaller trees and saplings.
+
+Worldwide, scientists estimate there are about **3 trillion trees** on Earth.
+
+If you tell me which forest or what size you're thinking of, I can give you a better estimate.
+end_turn
+Usage(cache_creation=CacheCreation(ephemeral_1h_input_tokens=0, ephemeral_5m_input_tokens=0), cache_creation_input_tokens=0, cache_read_input_tokens=0, inference_geo='global', input_tokens=23, output_tokens=291, output_tokens_details=OutputTokensDetails(thinking_tokens=156), server_tool_use=None, service_tier='standard', speed='standard')
+</code></pre>
+<h2>Earlier saved output</h2>
+<p class="note"><strong>Runs 01 to 07 were captured before the run-kit rule, and the exact versions of the scripts that produced them were not saved.</strong> They, and setup file 00, are evidence files, not run kits.</p>
+<p>There is no file 02: see <a href="problems.html">what went wrong</a>.</p>
+<section id="r00"><h3>00-setup-check</h3>
+<p><strong>Time:</strong> in the file header (time omitted). Saved file (not published here)</p>
+<pre data-src="evidence/00-setup-check.txt" tabindex="0"><code># (time omitted) setup check, run by agent
+$ &lt;venv&gt;/bin/python -c "print SDK version; list model ids"
+anthropic 2.22.0
+claude-fable-5-2
+claude-haiku-5-5
+claude-sonnet-5-5
+claude-opus-5-5
+claude-fable-5-1
+claude-opus-5
+claude-sonnet-5
+claude-fable-5
+claude-opus-4-8
+claude-opus-4-7
+claude-sonnet-4-6
+claude-opus-4-6
+claude-opus-4-5-20251101
+claude-haiku-4-5-20251001
+exit 0
+</code></pre>
+<p class="note">In this saved output, <code>&lt;venv&gt;</code> stands for the virtual environment's folder (the same one as <code>&lt;venv&gt;</code> in the run kits below).</p>
+<p><strong>Proves:</strong> SDK 2.22.0 is installed and the listed <a class="gl" href="glossary.html#model">model</a> ids, including both used here, are visible to the account. Exit 0.</p><p><strong>Does not prove:</strong> That any <a class="gl" href="glossary.html#model">model</a> answers a message. It lists ids only. The command line shown is a summary, not the exact code.</p></section><section id="r01" class="bad"><h3>01-first-call <span class="tag">Failed run</span></h3>
+<p><strong>Time:</strong> not recorded in the file. Saved file (not published here)</p>
+<pre data-src="evidence/01-first-call.txt" tabindex="0"><code>/opt/homebrew/Cellar/python@3.13/3.13.18/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python: can't open file '&lt;repo&gt;/learning/training-api-worker/public/code/first_call.py': [Errno 2] No such file or directory
+</code></pre>
+<p><strong>Proves:</strong> A real failed run: the script did not exist yet, so Python could not open it.</p><p><strong>Does not prove:</strong> Nothing about the API. No request was made.</p></section><section id="r03"><h3>03-first-call</h3>
+<p><strong>Time:</strong> not recorded in the file. Saved file (not published here)</p>
+<pre data-src="evidence/03-first-call.txt" tabindex="0"><code>text
+There's no single answer, since it depends on the forest. Rough estimates:
+
+- **Earth overall:** About 3 trillion trees (a 2015 study estimated roughly 3.04 trillion).
+- **Per hectare (about 2.5 acres):** Tropical rainforests can have 300 to 500+ trees of 10 cm diameter or more, while boreal or dry forests may have only tens to a few hundred.
+- **A typical mature temperate forest:** Often a few hundred trees per hectare, though density varies widely.
+
+If you tell me which forest or region you're thinking of, I can give a more specific estimate.
+</code></pre>
+<p><strong>Proves:</strong> A request returned a text block.</p><p><strong>Does not prove:</strong> Which <a class="gl" href="glossary.html#model">model</a> or limit was used, why it stopped, or what it cost: none of these were printed.</p></section><section id="r04"><h3>04-haiku</h3>
+<p><strong>Time:</strong> not recorded in the file. Saved file (not published here)</p>
+<pre data-src="evidence/04-haiku.txt" tabindex="0"><code>text
+Nobody knows exactly, but the best estimate is about **3 trillion** trees on Earth, according to a 2015 study published in *Nature*. That's roughly 400 trees per person.
+
+If you meant a specific forest, the count varies enormously. A small woodlot might have a few thousand trees, while a large tropical or boreal forest can hold billions. If you tell me the forest or its size, I can give you a better estimate.
+</code></pre>
+<p><strong>Proves:</strong> A request returned a text block. The file name says Haiku.</p><p><strong>Does not prove:</strong> The <a class="gl" href="glossary.html#model">model</a> id, stop_reason or usage. The label is the only record of the <a class="gl" href="glossary.html#model">model</a>.</p></section><section id="r05"><h3>05-sonnet</h3>
+<p><strong>Time:</strong> in the file header (time omitted). Saved file (not published here)</p>
+<pre data-src="evidence/05-sonnet.txt" tabindex="0"><code># (time omitted)  code/first_call.py
+thinking
+text
+It depends on the forest, but here are some rough numbers:
+
+- **Per hectare (about 2.5 acres):** typically a few hundred trees. Mature temperate forests often have 100-500, tropical rainforests around 400-600 (counting trees over 10 cm wide), and young, dense stands can have thousands.
+- **Whole forests:** multiply by area. A 100-hectare woodland might hold 20,000-50,000 trees.
+- **Worldwide:** about 3 trillion trees, according to a 2015 estimate, or roughly 400 per person.
+
+If you have a specific forest in mind, I can help you estimate it.
+end_turn
+Usage(cache_creation=CacheCreation(ephemeral_1h_input_tokens=0, ephemeral_5m_input_tokens=0), cache_creation_input_tokens=0, cache_read_input_tokens=0, inference_geo='global', input_tokens=23, output_tokens=352, output_tokens_details=OutputTokensDetails(thinking_tokens=144), server_tool_use=None, service_tier='standard', speed='standard')
+exit 0
+</code></pre>
+<p><strong>Proves:</strong> A <a class="gl" href="glossary.html#thinking">thinking</a> block and a text block, end_turn, 23 input and 352 output <a class="gl" href="glossary.html#token">tokens</a> of which 144 <a class="gl" href="glossary.html#thinking">thinking</a>. Exit 0.</p><p><strong>Does not prove:</strong> The <a class="gl" href="glossary.html#model">model</a> id is not in the output; it comes from the file label and the session account. The <a class="gl" href="glossary.html#thinking">thinking</a> text was not printed.</p></section><section id="r06"><h3>06-haiku</h3>
+<p><strong>Time:</strong> in the file header (time omitted). Saved file (not published here)</p>
+<pre data-src="evidence/06-haiku.txt" tabindex="0"><code># (time omitted)  code/first_call.py
+thinking
+text
+It depends on the forest, but a rough sense:
+
+- **Dense tropical rainforest:** often several hundred trees per hectare (about 2.5 acres), sometimes more.
+- **Temperate forest:** commonly a few hundred trees per hectare, fewer in mature stands with large trees.
+- **Open woodland or savanna:** much fewer, sometimes just a few dozen per hectare.
+- **Whole planet:** an estimated 3 trillion trees.
+
+If you tell me which forest or what size area you're thinking of, I can give a better estimate.
+end_turn
+Usage(cache_creation=CacheCreation(ephemeral_1h_input_tokens=0, ephemeral_5m_input_tokens=0), cache_creation_input_tokens=0, cache_read_input_tokens=0, inference_geo='global', input_tokens=23, output_tokens=343, output_tokens_details=OutputTokensDetails(thinking_tokens=159), server_tool_use=None, service_tier='standard', speed='standard')
+exit 0
+</code></pre>
+<p><strong>Proves:</strong> Same shape on Haiku: end_turn, 23 input and 343 output <a class="gl" href="glossary.html#token">tokens</a> of which 159 <a class="gl" href="glossary.html#thinking">thinking</a>. Exit 0.</p><p><strong>Does not prove:</strong> That the two answers are equally good. One easy question, one run each. The <a class="gl" href="glossary.html#model">model</a> id is not in the output.</p></section><section id="r07" class="bad"><h3>07-cutoff <span class="tag">Cut off</span></h3>
+<p><strong>Time:</strong> in the file header (time omitted). Saved file (not published here)</p>
+<pre data-src="evidence/07-cutoff.txt" tabindex="0"><code># (time omitted)  code/first_call.py
+thinking
+max_tokens
+Usage(cache_creation=CacheCreation(ephemeral_1h_input_tokens=0, ephemeral_5m_input_tokens=0), cache_creation_input_tokens=0, cache_read_input_tokens=0, inference_geo='global', input_tokens=23, output_tokens=20, output_tokens_details=OutputTokensDetails(thinking_tokens=20), server_tool_use=None, service_tier='standard', speed='standard')
+exit 0
+</code></pre>
+<p><strong>Proves:</strong> stop_reason max_tokens, 20 output <a class="gl" href="glossary.html#token">tokens</a>, all <a class="gl" href="glossary.html#thinking">thinking</a>, and no text block. Exit 0: a cut-off reply is not an error to the script.</p><p><strong>Does not prove:</strong> What limit every <a class="gl" href="glossary.html#model">model</a> needs, or that a larger limit is always enough.</p></section>
+</main>
+<footer class="wrap"><p>Assembled in December 2026 from the session log, the scripts, the saved run output and the run kits. Written by an agent for the learner. Times and figures that were not saved are marked "not recorded". Values that were saved but are left out of this published copy (times of day, the day in file names and run ids, one commit id) are marked "omitted".</p></footer>
+</body>
+</html>

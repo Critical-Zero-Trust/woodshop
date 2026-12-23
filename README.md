@@ -8,6 +8,10 @@ Published by Critical Zero Trust.
 
 Read the [training plan and usage analysis as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/training-plan-and-usage-analysis.html).
 
+Read the [Block 1 lesson handbook as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-block01/docs/index.html).
+
+Limits: the material is a learner's own record. Its plans are proposals and its results are marked as unproven where they are; "the owner" and "the learner" in it are the same person, the author of this repository. The folder README lists the limits of each item.
+
 ## Licence
 
 Code: Apache License 2.0, see [LICENSE](LICENSE). Prose: CC BY 4.0, see [LICENSE-docs](LICENSE-docs).
