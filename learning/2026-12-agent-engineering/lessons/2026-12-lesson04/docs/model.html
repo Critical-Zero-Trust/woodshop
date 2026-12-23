@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The learner's mental model, and one suggested change | Lesson 4 handbook</title>
+<link rel="stylesheet" href="../../2026-12-block01/docs/fonts.css">
+<link rel="stylesheet" href="../../2026-12-block01/docs/style.css">
+<link rel="stylesheet" href="glossary.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<p class="kicker">Training handbook. Lesson 4, the agent loop explained. December 2026</p>
+<h1>The learner's mental model, and one suggested change</h1>
+<nav aria-label="Handbook pages"><ul><li><a href="index.html">Lesson 4</a></li><li><a href="model.html" aria-current=page>Mental model</a></li><li><a href="questions.html">Points and questions</a></li><li><a href="evidence.html">Runs and parameters</a></li><li><a href="https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-block01/docs/index.html">Block 1 handbook</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+
+<h2>The learner's model, as drawn on a whiteboard</h2>
+<p>The wording is kept. "<a class="gl" href="glossary.html#tool">Tool</a><a class="gl-x" href="https://code.claude.com/docs/en/glossary#tool" aria-label="tool: Claude documentation">↗</a> Sector Logic" probably means "<a class="gl" href="glossary.html#tool">Tool</a> Selector Logic"; that is a reading, not a correction. The line from Input has no arrowhead in the original; the arrow to Output does.</p>
+<p class="note">The drawing below was made by hand as SVG to match the Mermaid source. It was not rendered by Mermaid: no renderer is installed here.</p>
+<figure><svg viewBox="0 0 360 420" role="img" aria-labelledby="wb-t wb-d">
+<title id="wb-t">The learner's model: Agent</title><desc id="wb-d">A box titled Agent. A line from Input leads into it. Inside, top to bottom: Input Control, Tool Sector Logic, then Loop containing Form Call, Call Tool and Process Response, then Structure Return, with an arrow out to Output.</desc>
+<defs><marker id="wb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="230" y="16" text-anchor="middle" class="b">Agent</text><rect class="box" x="100" y="28" width="252" height="340"/><text x="4" y="70">Input</text><path class="ln" d="M48 65H110"/><text x="116" y="70">Input Control</text><text x="116" y="116">Tool Sector Logic</text><text x="116" y="176">Loop</text><text x="140" y="206">Form Call</text><text x="140" y="236">Call Tool</text><text x="140" y="266">Process Response</text><text x="116" y="340">Structure Return</text><path class="ln" d="M110 335H64" marker-end="url(#wb-a)"/><text x="4" y="340">Output</text>
+</svg><figcaption><strong>Text version:</strong> A box titled <a class="gl" href="glossary.html#agent">Agent</a><a class="gl-x" href="https://code.claude.com/docs/en/agent-sdk/overview" aria-label="agent: Claude documentation">↗</a>. A line from Input leads into it. Inside, top to bottom: Input Control, <a class="gl" href="glossary.html#tool">Tool</a> Sector Logic, then Loop containing Form Call, Call <a class="gl" href="glossary.html#tool">Tool</a> and Process Response, then Structure Return, with an arrow out to Output.</figcaption></figure>
+<p>Mermaid source (<code>agent-mental-model.mmd</code>, a file that is not published here):</p>
+<pre tabindex="0"><code>flowchart TB
+  IN["Input"]
+  OUT["Output"]
+  subgraph AGENT["Agent"]
+    IC["Input Control"]
+    TS["Tool Sector Logic"]
+    subgraph LOOP["Loop"]
+      FC["Form Call"]
+      CT["Call Tool"]
+      PR["Process Response"]
+      FC ~~~ CT ~~~ PR
+    end
+    SR["Structure Return"]
+    IC ~~~ TS
+    TS ~~~ FC
+    PR ~~~ SR
+  end
+  IN --- IC
+  SR --&gt; OUT
+</code></pre>
+<h2>Study partner's suggested refinement: tool choice happens on every turn</h2>
+<ul>
+<li><a class="gl" href="glossary.html#tool">Tool</a> selection is done by the <a class="gl" href="glossary.html#model">model</a><a class="gl-x" href="https://platform.claude.com/docs/en/models/overview" aria-label="model: Claude documentation">↗</a>, inside each turn, not once before the loop. Your code offers the list; the <a class="gl" href="glossary.html#model">model</a> decides when and how to call (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>).</li>
+<li>"Form Call" is the <a class="gl" href="glossary.html#model">model</a> emitting <code>tool_use</code>; "Call <a class="gl" href="glossary.html#tool">Tool</a>" is your code executing it (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>).</li>
+<li>"Process Response" is appending the reply and the <code>tool_result</code> (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">handle tool calls</a>).</li>
+<li>Three exits: <code>end_turn</code>, any other <code>stop_reason</code>, and the turn cap, which is your code. <span class="tag ok">unsourced judgment</span></li>
+<li>Server <a class="gl" href="glossary.html#tool">tools</a> can also pause with <code>pause_turn</code>, which is continued rather than stopped (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>). The diagrams cover client <a class="gl" href="glossary.html#tool">tools</a>.</li>
+</ul>
+<p class="note">The drawing below was made by hand as SVG to match the Mermaid source. It was not rendered by Mermaid: no renderer is installed here.</p>
+<figure><svg viewBox="0 0 360 640" role="img" aria-labelledby="rf-t rf-d">
+<title id="rf-t">Study partner's suggested refinement</title><desc id="rf-d">Input passes Input Control. Each turn: send messages and the tool list, read stop_reason. tool_use: the model has formed the call and chosen the tool, your code calls it, the response is processed by appending response.content and tool_result blocks, and the turn cap is checked before looping. end_turn leads to Structure Return and Output. Any other stop_reason, or the cap, leads to stop and report.</desc>
+<defs><marker id="rf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="8" y="31">Input</text><path class="ln" d="M52 26H96" marker-end="url(#rf-a)"/><rect class="box" x="100" y="8" width="160" height="36" rx="4"/><text x="180.0" y="32" text-anchor="middle" class="b">Input Control</text><path class="ln" d="M180 44V64" marker-end="url(#rf-a)"/><rect class="box" x="50" y="68" width="260" height="36" rx="4"/><text x="180.0" y="92" text-anchor="middle" class="b">Request: messages + tools</text><path class="ln" d="M180 104V124" marker-end="url(#rf-a)"/><rect class="box" x="100" y="128" width="160" height="36" rx="4"/><text x="180.0" y="152" text-anchor="middle" class="b">stop_reason ?</text><path class="ln" d="M180 164V204" marker-end="url(#rf-a)"/><text x="190" y="190">tool_use</text><rect class="box" x="50" y="208" width="260" height="56" rx="4"/><text x="180.0" y="232" text-anchor="middle" class="b">Form Call</text><text x="180.0" y="252" text-anchor="middle">model emits tool_use</text><path class="ln" d="M180 264V284" marker-end="url(#rf-a)"/><rect class="box" x="50" y="288" width="260" height="56" rx="4"/><text x="180.0" y="312" text-anchor="middle" class="b">Call Tool</text><text x="180.0" y="332" text-anchor="middle">your code executes</text><path class="ln" d="M180 344V364" marker-end="url(#rf-a)"/><rect class="box" x="50" y="368" width="260" height="56" rx="4"/><text x="180.0" y="392" text-anchor="middle" class="b">Process Response</text><text x="180.0" y="412" text-anchor="middle">append content + tool_result</text><path class="ln" d="M180 424V444" marker-end="url(#rf-a)"/><rect class="box" x="90" y="448" width="180" height="36" rx="4"/><text x="180.0" y="472" text-anchor="middle" class="b">Turn cap hit?</text><path class="ln" d="M90 466H20V86H46" marker-end="url(#rf-a)"/><text x="30" y="440">no</text><path class="ln" d="M260 146H340V512H304" marker-end="url(#rf-a)"/><text x="336" y="120" text-anchor="end">end_turn</text><path class="ln" d="M180 484V524H84V556" marker-end="url(#rf-a)"/><text x="150" y="518">yes</text><path class="ln" d="M100 146H6V574H14" marker-end="url(#rf-a)"/><text x="8" y="120">other</text><rect class="box" x="196" y="494" width="108" height="56" rx="4"/><text x="250.0" y="518" text-anchor="middle" class="b">Structure</text><text x="250.0" y="538" text-anchor="middle">Return</text><path class="ln" d="M250 550V598" marker-end="url(#rf-a)"/><text x="250" y="618" text-anchor="middle">Output</text><rect class="box bad" x="18" y="560" width="150" height="36" rx="4"/><text x="93.0" y="584" text-anchor="middle" class="b">Stop and report</text>
+</svg><figcaption><strong>Text version:</strong> Input passes Input Control. Each turn: send messages and the <a class="gl" href="glossary.html#tool">tool</a> list, read stop_reason. tool_use: the <a class="gl" href="glossary.html#model">model</a> has formed the call and chosen the <a class="gl" href="glossary.html#tool">tool</a>, your code calls it, the response is processed by appending response.content and tool_result blocks, and the turn cap is checked before looping. end_turn leads to Structure Return and Output. Any other stop_reason, or the cap, leads to stop and report.</figcaption></figure>
+<p>Mermaid source (<code>agent-mental-model-refined.mmd</code>, a file that is not published here):</p>
+<pre tabindex="0"><code>%% study partner's suggested refinement
+flowchart TB
+  IN["Input"] --&gt; IC["Input Control"]
+  IC --&gt; CALL["Request: messages + tool list"]
+  CALL --&gt; SR{"stop_reason?"}
+  SR -- tool_use --&gt; FC["Form Call: the model emits tool_use, choosing the tool"]
+  FC --&gt; CT["Call Tool: your code executes it"]
+  CT --&gt; PR["Process Response: append response.content, then tool_result blocks"]
+  PR --&gt; CAP{"turn cap reached?"}
+  CAP -- no --&gt; CALL
+  CAP -- yes --&gt; STOP["Stop and report"]
+  SR -- end_turn --&gt; RET["Structure Return"]
+  SR -- other --&gt; STOP
+  RET --&gt; OUT["Output"]
+</code></pre>
+</main>
+<footer class="wrap"><p>Assembled in December 2026 from the lesson page, public documentation, the run kits, the session log and the learner's notes. Written by an agent for the learner.</p></footer>
+</body>
+</html>
