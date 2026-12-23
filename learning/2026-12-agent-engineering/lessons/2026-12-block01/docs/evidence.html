@@ -164,6 +164,52 @@ If you tell me which forest or what size you're thinking of, I can give you a be
 end_turn
 Usage(cache_creation=CacheCreation(ephemeral_1h_input_tokens=0, ephemeral_5m_input_tokens=0), cache_creation_input_tokens=0, cache_read_input_tokens=0, inference_geo='global', input_tokens=23, output_tokens=291, output_tokens_details=OutputTokensDetails(thinking_tokens=156), server_tool_use=None, service_tier='standard', speed='standard')
 </code></pre>
+<h2 id="published-scripts">Run from the published scripts, December 2026</h2>
+<p>Run by an <a class="gl" href="glossary.html#agent">agent</a><a class="gl-x" href="https://code.claude.com/docs/en/agent-sdk/overview" aria-label="agent: Claude documentation">↗</a> that prepared and checked this publication, on a Mac (macOS, arm64), in a fresh clone of the public repository, with the owner's API key taken from the environment variable <code>ANTHROPIC_API_KEY</code> (the key is not shown or published). The <a href="index.html">quickstart</a> was followed as written; the key came from the environment variable, so its <code>export</code> line is not among the commands shown. This is the first run of the published <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/setup_venv.sh"><code>scripts/setup_venv.sh</code></a> and <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh"><code>scripts/run.sh</code></a> with a real API key, and the first paid run through them. It was not made through <code>runkit</code>, so it is not a run kit: the evidence is the two files that <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh"><code>scripts/run.sh</code></a> saved in <code>scripts/evidence/</code> of the clone. Those files are not published; the first is quoted below without its header line, and of the second only figures are given. They are numbered 01 and 02 because the folder was empty in the clone; they are not the files 01 to 07 further down this page.</p>
+<pre tabindex="0"><code>git clone https://github.com/Critical-Zero-Trust/woodshop.git
+cd woodshop/learning/2026-12-agent-engineering/lessons/2026-12-block01/
+scripts/setup_venv.sh
+scripts/run.sh setup_check.py setup-check
+scripts/run.sh first_call.py first-call
+</code></pre>
+<ol>
+<li><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/setup_venv.sh"><code>scripts/setup_venv.sh</code></a>: exit 0. It built <code>.venv</code> on Python 3.13.18 and installed anthropic 2.22.0, as the agent reported from what the script printed; that printout is not one of the two saved files quoted below.</li>
+<li><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh"><code>scripts/run.sh</code></a> <code>setup_check.py setup-check</code>: exit 0. Saved as <code>scripts/evidence/01-setup-check.txt</code>.</li>
+<li><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/run.sh"><code>scripts/run.sh</code></a> <code>first_call.py first-call</code>: exit 0. Saved as <code>scripts/evidence/02-first-call.txt</code>.</li>
+</ol>
+<h3>scripts/evidence/01-setup-check.txt</h3>
+<p><strong>Time:</strong> in the file header (time omitted). Saved file (not published here)</p>
+<pre data-src="scripts/evidence/01-setup-check.txt" tabindex="0"><code>anthropic 2.22.0
+claude-sonnet-5-6
+claude-opus-5-6
+claude-fable-5-2
+claude-haiku-5-5
+claude-sonnet-5-5
+claude-opus-5-5
+claude-fable-5-1
+claude-opus-5
+claude-sonnet-5
+claude-fable-5
+claude-opus-4-8
+claude-opus-4-7
+claude-sonnet-4-6
+claude-opus-4-6
+claude-opus-4-5-20251101
+claude-haiku-4-5-20251001
+exit 0
+</code></pre>
+<h3>scripts/evidence/02-first-call.txt</h3>
+<p><strong>Time:</strong> in the file header (time omitted). Saved file (not published here)</p>
+<ul>
+<li>Blocks printed: one, of type <code>text</code>. The reply text is not quoted here.</li>
+<li><code>stop_reason</code>: <code>end_turn</code>.</li>
+<li>Usage: <code>input_tokens=23</code>, <code>output_tokens=223</code>, <code>thinking_tokens=0</code>.</li>
+<li>Last line: <code>exit 0</code>.</li>
+</ul>
+<p class="note"><strong>Edited for publishing:</strong> the first line of each saved file is a header holding the date, the clock time and the script name of the run; it is left out of both (dates and times of day are not published). The first file is quoted otherwise as saved, in the saved order. Of the second file only the figures above are given: the reply text and the rest of the usage line are left out.</p>
+<p><strong>Shows:</strong> the published scripts ran end to end, once, from a fresh clone: the environment was built on Python 3.13.18 with anthropic 2.22.0 (the setup check prints 2.22.0; 3.13.18 is from the printout of <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-block01/scripts/setup_venv.sh"><code>scripts/setup_venv.sh</code></a>); the account could list the 16 <a class="gl" href="glossary.html#model">model</a><a class="gl-x" href="https://platform.claude.com/docs/en/models/overview" aria-label="model: Claude documentation">↗</a> ids above; and one request, sent with the model name <code>claude-haiku-5-5</code> that the script sets, was answered with a text block that ended with <code>end_turn</code>, 23 input and 223 output <a class="gl" href="glossary.html#token">tokens</a><a class="gl-x" href="https://platform.claude.com/docs/en/about-claude/glossary#tokens" aria-label="token: Claude documentation">↗</a>, no <a class="gl" href="glossary.html#thinking">thinking</a><a class="gl-x" href="https://platform.claude.com/docs/en/build-with-claude/thinking" aria-label="thinking: Claude documentation">↗</a> <a class="gl" href="glossary.html#token">tokens</a>.</p>
+<p><strong>Does not show:</strong> that this repeats (one run each); how any other <a class="gl" href="glossary.html#model">model</a> behaves; what it cost (it is not in the table at the top of this page) or any limit on cost (one reply's size bounds nothing); which <a class="gl" href="glossary.html#model">model</a> answered, because the script names <code>claude-haiku-5-5</code> but does not print the id; why this reply has no <a class="gl" href="glossary.html#thinking">thinking</a> block when the kit <a href="#full">full</a> (the same script text, the same <a class="gl" href="glossary.html#model">model</a> name) printed one; why this list has two more ids than the one in file 00 below (<code>claude-sonnet-5-6</code> and <code>claude-opus-5-6</code>, at the top); or anything about other systems; the two shell scripts refuse a Python other than 3.13, so nothing ran on one.</p>
+<p><strong>Verdict:</strong> one successful run, not a test. No property in the <a href="index.html">handbook's table</a> changes state: each stays <span class="tag">unproven</span>.</p>
 <h2>Earlier saved output</h2>
 <p class="note"><strong>Runs 01 to 07 were captured before the run-kit rule, and the exact versions of the scripts that produced them were not saved.</strong> They, and setup file 00, are evidence files, not run kits.</p>
 <p>There is no file 02: see <a href="problems.html">what went wrong</a>.</p>
@@ -188,7 +234,7 @@ claude-opus-4-5-20251101
 claude-haiku-4-5-20251001
 exit 0
 </code></pre>
-<p class="note">In this saved output, <code>&lt;venv&gt;</code> stands for the virtual environment's folder (the same one as <code>&lt;venv&gt;</code> in the run kits below).</p>
+<p class="note">In this saved output, <code>&lt;venv&gt;</code> stands for the virtual environment's folder (the same one as <code>&lt;venv&gt;</code> in the run kits above).</p>
 <p><strong>Proves:</strong> SDK 2.22.0 is installed and the listed <a class="gl" href="glossary.html#model">model</a> ids, including both used here, are visible to the account. Exit 0.</p><p><strong>Does not prove:</strong> That any <a class="gl" href="glossary.html#model">model</a> answers a message. It lists ids only. The command line shown is a summary, not the exact code.</p></section><section id="r01" class="bad"><h3>01-first-call <span class="tag">Failed run</span></h3>
 <p><strong>Time:</strong> not recorded in the file. Saved file (not published here)</p>
 <pre data-src="evidence/01-first-call.txt" tabindex="0"><code>/opt/homebrew/Cellar/python@3.13/3.13.18/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python: can't open file '&lt;repo&gt;/learning/training-api-worker/public/code/first_call.py': [Errno 2] No such file or directory
