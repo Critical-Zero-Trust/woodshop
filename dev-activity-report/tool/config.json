@@ -1,0 +1,449 @@
+{
+  "_about": "Generic settings, published with the scripts. Put your own values in config.private.json next to this file: it is laid over this one, key by key. The first week, the first week with transcripts and the first month are those of the published report: set your own. Transcripts are read from Claude Code's own folder unless you list other folders in `sources`.",
+  "out": "~/usage-report-data",
+  "timezone": "UTC",
+  "first_week_default": "2026-W25",
+  "week_numbering": {
+    "first_week": "2021-W44",
+    "_note": "Week 1 of the report: the calendar week of your first coding activity. Every calendar week after it counts, with or without activity. Set it once: changing it renumbers every report. `history` compares it with the earliest counted commit on each run and warns when they differ."
+  },
+  "workers": 8,
+  "github": {
+    "login": null,
+    "page_size": 50,
+    "files_per_pr": 100,
+    "per_file_line_cap": 1500
+  },
+  "hands_on": {
+    "typing_chars_per_min": 200,
+    "reading_words_per_min": 238,
+    "compose_cap_min": 15,
+    "read_cap_min": 10,
+    "overhead_s": 15,
+    "block_gap_min": 15
+  },
+  "cycle": {
+    "gap_cap_s": 600,
+    "subagent_wait_cap_s": 3600,
+    "end_stop_reasons": [
+      "end_turn",
+      "stop_sequence",
+      "refusal"
+    ],
+    "human_wait_tools": [
+      "AskUserQuestion",
+      "ExitPlanMode"
+    ],
+    "polling_tools": [
+      "Monitor",
+      "ScheduleWakeup"
+    ],
+    "agent_tools": [
+      "Agent",
+      "Task"
+    ],
+    "peak_window_min": 60
+  },
+  "models_note": "Prices are USD per million tokens. cache write 5m = 1.25 x input, 1h = 2 x input, cache read = 0.1 x input unless cache_read is given. Equivalent to API list price, not a bill.",
+  "cache_write_5m_mult": 1.25,
+  "cache_write_1h_mult": 2.0,
+  "cache_read_mult": 0.1,
+  "prices": {
+    "fable-5-2": {
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.2
+    },
+    "fable-5-1": {
+      "input": 10,
+      "output": 50
+    },
+    "fable-5": {
+      "input": 10,
+      "output": 50
+    },
+    "opus-5-5": {
+      "input": 4,
+      "output": 20,
+      "cache_read": 0.2
+    },
+    "opus-5": {
+      "input": 5,
+      "output": 25
+    },
+    "opus-4-8": {
+      "input": 5,
+      "output": 25
+    },
+    "opus-4-7": {
+      "input": 5,
+      "output": 25
+    },
+    "opus-4-6": {
+      "input": 5,
+      "output": 25
+    },
+    "sonnet-5-5": {
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1
+    },
+    "sonnet-5": {
+      "input": 2,
+      "output": 10
+    },
+    "sonnet-4-6": {
+      "input": 3,
+      "output": 15
+    },
+    "haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "long_prompt_tokens": 100000,
+      "long_prompt_multiplier": 5
+    },
+    "haiku-4-5": {
+      "input": 1,
+      "output": 5
+    }
+  },
+  "ignore_models": [
+    "<synthetic>"
+  ],
+  "labor": {
+    "software_engineer": {
+      "title": "Software Engineer",
+      "driver": "lines_code",
+      "unit": "lines per hour",
+      "rate": {
+        "low_hours": 50,
+        "base": 25,
+        "high_hours": 12
+      }
+    },
+    "test_engineer": {
+      "title": "Test Engineer",
+      "driver": "lines_test",
+      "unit": "lines per hour",
+      "rate": {
+        "low_hours": 70,
+        "base": 35,
+        "high_hours": 18
+      }
+    },
+    "devops_engineer": {
+      "title": "DevOps Engineer",
+      "driver": "lines_config",
+      "unit": "lines per hour",
+      "rate": {
+        "low_hours": 50,
+        "base": 25,
+        "high_hours": 12
+      }
+    },
+    "technical_writer": {
+      "title": "Technical Writer",
+      "driver": "words_docs",
+      "unit": "words per hour",
+      "rate": {
+        "low_hours": 800,
+        "base": 400,
+        "high_hours": 200
+      }
+    },
+    "quality_assurance_engineer": {
+      "title": "Quality Assurance Engineer",
+      "driver": "critic_runs",
+      "unit": "hours per run",
+      "hours_per_unit": {
+        "low": 0.75,
+        "base": 1.5,
+        "high": 3
+      }
+    },
+    "research_analyst": {
+      "title": "Research Analyst",
+      "driver": "research_items",
+      "unit": "minutes each",
+      "minutes_per_unit": {
+        "low": 3,
+        "base": 6,
+        "high": 12
+      }
+    },
+    "systems_administrator": {
+      "title": "Systems Administrator",
+      "driver": "sysadmin_calls",
+      "unit": "minutes each",
+      "minutes_per_unit": {
+        "low": 1,
+        "base": 2,
+        "high": 4
+      }
+    },
+    "project_manager": {
+      "title": "Project Manager",
+      "driver": "pm_items",
+      "unit": "minutes each",
+      "minutes_per_unit": {
+        "low": 5,
+        "base": 10,
+        "high": 20
+      }
+    }
+  },
+  "words_per_doc_line": 14.8,
+  "file_classes": {
+    "excluded_basenames": [
+      "package-lock.json",
+      "yarn.lock",
+      "pnpm-lock.yaml",
+      "Cargo.lock",
+      "go.sum",
+      "poetry.lock",
+      "Pipfile.lock",
+      "Gemfile.lock",
+      "composer.lock",
+      "Podfile.lock",
+      "bun.lockb",
+      "flake.lock",
+      "uv.lock",
+      ".terraform.lock.hcl",
+      "Package.resolved"
+    ],
+    "excluded_suffixes": [
+      ".lock",
+      ".json",
+      ".jsonl",
+      ".csv",
+      ".svg",
+      ".snap",
+      ".pbxproj",
+      ".min.js",
+      ".min.css",
+      ".map",
+      ".pb.go",
+      ".pdf",
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".gif",
+      ".ico",
+      ".woff",
+      ".woff2",
+      ".zip",
+      ".gz",
+      ".tsv",
+      ".ndjson",
+      ".txt",
+      ".log",
+      ".out",
+      ".html"
+    ],
+    "excluded_dirs": [
+      "node_modules",
+      "vendor",
+      "vendored",
+      "third_party",
+      "dist",
+      "build",
+      "generated",
+      "gen",
+      ".terraform",
+      "DATA",
+      "data",
+      "evidence",
+      "TMP",
+      "__snapshots__",
+      "Pods",
+      "build-record",
+      "spikes",
+      "artifacts",
+      "checkpoints",
+      "testdata",
+      "legacy_golden",
+      "work",
+      "harvest"
+    ],
+    "excluded_substrings": [
+      ".generated.",
+      "_generated.",
+      ".gen.",
+      "/generated/"
+    ],
+    "docs_suffixes": [
+      ".md",
+      ".mdx",
+      ".rst"
+    ],
+    "test_dirs": [
+      "test",
+      "tests",
+      "__tests__",
+      "spec",
+      "specs",
+      "e2e"
+    ],
+    "test_name_patterns": [
+      "_test.",
+      ".test.",
+      ".spec.",
+      "test_",
+      "Tests.",
+      "Test."
+    ],
+    "config_suffixes": [
+      ".yaml",
+      ".yml",
+      ".tf",
+      ".tfvars",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".plist",
+      ".toml",
+      ".hcl",
+      ".mobileconfig"
+    ],
+    "config_basenames": [
+      "Dockerfile",
+      "Makefile",
+      "Jenkinsfile"
+    ],
+    "config_dirs": [
+      ".github"
+    ],
+    "code_suffixes": [
+      ".py",
+      ".go",
+      ".js",
+      ".mjs",
+      ".cjs",
+      ".ts",
+      ".tsx",
+      ".jsx",
+      ".swift",
+      ".m",
+      ".mm",
+      ".h",
+      ".c",
+      ".cc",
+      ".cpp",
+      ".hpp",
+      ".java",
+      ".kt",
+      ".kts",
+      ".rs",
+      ".rb",
+      ".php",
+      ".cs",
+      ".scala",
+      ".sql",
+      ".css",
+      ".scss",
+      ".vue",
+      ".svelte",
+      ".lua",
+      ".pl",
+      ".r",
+      ".dart",
+      ".ex",
+      ".exs"
+    ],
+    "excluded_dir_suffixes": [
+      "-evidence"
+    ],
+    "code_html_allow": []
+  },
+  "polling": {
+    "sleep_regex": "(^|[;&|(\\s])sleep\\s",
+    "until_regex": "^\\s*until\\s"
+  },
+  "sysadmin": {
+    "command_regex": "(^|[;&|(`\\s])(ssh|kubectl|docker|gcloud|aws|launchctl|systemctl|terraform|helm)(\\s|$)"
+  },
+  "critic_regex": "critic|review",
+  "worker_regex": "^worker-",
+  "haiku_regex": "haiku",
+  "targets": {
+    "orchestrator_bash_share_max": 0.4,
+    "haiku_dispatch_share_min": 0.25,
+    "polling_calls_max_per_week": 115
+  },
+  "gh_path": [
+    "/opt/homebrew/bin/gh",
+    "/usr/local/bin/gh"
+  ],
+  "gh_retries": 3,
+  "gh_backoff_s": [
+    2,
+    6
+  ],
+  "project_rules": [],
+  "github_cache_days": 14,
+  "git_path": [
+    "/usr/bin/git",
+    "/opt/homebrew/bin/git",
+    "/usr/local/bin/git"
+  ],
+  "code_repos": {
+    "_note": "Repositories measured for issues and code lines. Every non-fork repository of `owner` is found at run time; `extra` are added; `exclude` are skipped. Repositories in `shared_repos` are shared with other people: lines count only when the commit author name matches owner_author_regex, issues only when the author or closer is the owner. Total lines of code is always the whole repository. `groups` are display labels only.",
+    "owner": "your-github-login",
+    "extra": [],
+    "shared_repos": [],
+    "exclude": [],
+    "owner_author_regex": "your-github-login|Your Name",
+    "groups": {},
+    "workers": 4,
+    "notes": {}
+  },
+  "history": {
+    "_note": "Settings for the 'Before Claude Code' history (python3 usage_report.py history). Every session and bulk value is an unvalidated assumption: do not tune them to get a nicer number.",
+    "start_month": "2021-11",
+    "page_months": 18,
+    "placeholder_epochs": [
+      1735689600
+    ],
+    "placeholder_note": "A commit whose author or committer time is exactly one of these epochs (2025-01-01 00:00:00 UTC) carries a placeholder date, not the time the work was done. It is left out of commit counts, active days, sessions, lines by month and the equivalent estimate, and is counted and reported as undated.",
+    "bulk_commit_added_lines": 5000,
+    "bulk_note": "A commit that adds more than this many lines in counted files (code, test, config, docs, before the per-file cap) is treated as an import or bulk change and left out of the equivalent estimate. It is counted and listed as excluded.",
+    "equivalent_categories": [
+      "software_engineer",
+      "test_engineer",
+      "devops_engineer",
+      "technical_writer"
+    ],
+    "sessions": {
+      "note": "Work sessions are built from commit times and imported chat request times only. The gap and lead-in values are unvalidated assumptions (the high values are close to common git-hours defaults of 2 hours); they are not measurements.",
+      "gap_min": {
+        "low": 15,
+        "base": 45,
+        "high": 120
+      },
+      "lead_in_min": {
+        "low": 10,
+        "base": 30,
+        "high": 60
+      }
+    },
+    "billing": {
+      "window_months": 24,
+      "parallel": 8,
+      "zero_caveat_from": "2026-06",
+      "zero_caveat": "GitHub may have changed how it bills or reports Copilot premium requests, so a zero from this month on means the API reported zero, not that nothing was used."
+    },
+    "bot_authors": [
+      {
+        "label": "Lovable",
+        "names": [
+          "gpt-engineer-app[bot]"
+        ],
+        "note": "AI app builder accounts. A commit by one of these answers a prompt, so it is counted as work in the base and high hands-on estimates and left out of the low one."
+      }
+    ]
+  },
+  "save_data": {
+    "folder": "usage-report-data",
+    "auto_merge": false
+  }
+}

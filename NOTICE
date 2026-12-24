@@ -1,9 +1,12 @@
-Agent-engineering learning material
+Learning material and tools
 Copyright 2026 Critical Zero Trust
 
 Code in this repository is licensed under the Apache License, Version 2.0. See LICENSE.
 Prose in this repository is licensed under the Creative Commons Attribution 4.0 International
 License (CC BY 4.0). See LICENSE-docs.
+
+The file dev-activity-report/tool/rates/gsa-calc-snapshot.json holds figures read from the public price list service of the
+United States General Services Administration (GSA CALC+). They are not covered by either licence.
 
 The names of courses, products and services belong to their owners. Course names and content are linked, not copied,
 with these exceptions. (1) The lesson 4 script scripts/agent_loop.py, which is published as a file, and the listings

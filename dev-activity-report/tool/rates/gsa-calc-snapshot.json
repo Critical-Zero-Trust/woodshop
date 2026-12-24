@@ -1,0 +1,79 @@
+{
+  "source": "https://api.gsa.gov/acquisition/calc/v3/api/ceilingrates/",
+  "fetched": "2026-12-16",
+  "note": "GSA CALC+ fully burdened contract ceiling rates, USD per hour (percentiles of ceiling rates). Not salaries.",
+  "rates": {
+    "software_engineer": {
+      "title": "Software Engineer",
+      "query": "labor_category:Software Engineer",
+      "count": 366,
+      "p25": 105.61199951171875,
+      "p50": 127.93515886579242,
+      "p75": 156.74562016441712,
+      "fetched": "2026-12-16"
+    },
+    "test_engineer": {
+      "title": "Test Engineer",
+      "query": "labor_category:Test Engineer",
+      "count": 212,
+      "p25": 83.97200230189732,
+      "p50": 99.03804446201698,
+      "p75": 116.36359151204427,
+      "fetched": "2026-12-16"
+    },
+    "devops_engineer": {
+      "title": "DevOps Engineer",
+      "query": "labor_category:DevOps Engineer",
+      "count": 96,
+      "p25": 121.60524495442708,
+      "p50": 145.22999572753906,
+      "p75": 182.5399932861328,
+      "fetched": "2026-12-16"
+    },
+    "technical_writer": {
+      "title": "Technical Writer",
+      "query": "labor_category:Technical Writer",
+      "count": 840,
+      "p25": 74.82062182034798,
+      "p50": 89.71369845979552,
+      "p75": 109.47665939331056,
+      "fetched": "2026-12-16"
+    },
+    "quality_assurance_engineer": {
+      "title": "Quality Assurance Engineer",
+      "query": "labor_category:Quality Assurance Engineer",
+      "count": 42,
+      "p25": 90.1094970703125,
+      "p50": 109.5,
+      "p75": 138.25,
+      "fetched": "2026-12-16"
+    },
+    "research_analyst": {
+      "title": "Research Analyst",
+      "query": "labor_category:Research Analyst",
+      "count": 149,
+      "p25": 71.65953147411346,
+      "p50": 95.16071047101703,
+      "p75": 114.06999969482422,
+      "fetched": "2026-12-16"
+    },
+    "systems_administrator": {
+      "title": "Systems Administrator",
+      "query": "labor_category:Systems Administrator",
+      "count": 264,
+      "p25": 87.6500015258789,
+      "p50": 105.70499992370605,
+      "p75": 132.13512176513672,
+      "fetched": "2026-12-16"
+    },
+    "project_manager": {
+      "title": "Project Manager",
+      "query": "labor_category:Project Manager",
+      "count": 3157,
+      "p25": 120.44183697966241,
+      "p50": 147.15550122724045,
+      "p75": 176.5819625479373,
+      "fetched": "2026-12-16"
+    }
+  }
+}
