@@ -58,7 +58,7 @@
 <pre tabindex="0">git clone https://github.com/Critical-Zero-Trust/woodshop.git
 cd woodshop/learning/2026-12-agent-engineering/lessons/2026-12-totals/scripts
 ls</pre>
-<p><strong>Expected:</strong> <code>git</code> prints <code>Cloning into 'woodshop'...</code> and some progress lines; <code>cd</code> and then <code>ls</code> print nothing and then the listing, so the last command lists seven entries: <code>check_wrong.py</code>, <code>grade.py</code>, <code>prices.py</code>, <code>reference</code>, <code>stub</code>, <code>totals_lesson.py</code> and <code>wrong_solutions</code>. Every later command runs from this folder (the lesson's <code>scripts/</code> folder).</p>
+<p><strong>Expected:</strong> <code>git</code> prints <code>Cloning into 'woodshop'...</code> and some progress lines; <code>cd</code> prints nothing and <code>ls</code> prints seven entries: <code>check_wrong.py</code>, <code>grade.py</code>, <code>prices.py</code>, <code>reference</code>, <code>stub</code>, <code>totals_lesson.py</code> and <code>wrong_solutions</code>. Every later command runs from this folder (the lesson's <code>scripts/</code> folder).</p>
 
 <h3>2. Check the Python version</h3>
 <pre tabindex="0">python3.13 --version</pre>
@@ -66,7 +66,7 @@ ls</pre>
 
 <h3>3. Grade the stub: it must fail</h3>
 <pre tabindex="0">python3.13 -B grade.py; echo &quot;exit $?&quot;</pre>
-<p><strong>Expected:</strong> ten FAIL lines, the last two lines <code>score: 0 of 10 checks passed</code> and <code>exit 1</code>. This is the starting point and the first negative control: an untouched stub does not pass. Captured in the run kit (the command there began with <code>python3.13 --version</code>, hence the first line; the <code>exit</code> line is from the <code>echo</code>): grade-stub.</p>
+<p><strong>Expected:</strong> ten FAIL lines, the last two lines <code>score: 0 of 10 checks passed</code> and <code>exit 1</code>. Your output starts at the first FAIL line; the line <code>Python 3.13.18</code> in the captured block below comes from the run kit, not from this command. This is the starting point and the first negative control: an untouched stub does not pass. Captured in the run kit (the command there began with <code>python3.13 --version</code>, hence the first line; the <code>exit</code> line is from the <code>echo</code>): grade-stub.</p>
 <pre tabindex="0">Python 3.13.18
 FAIL  exact keys and types: exactly the keys input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens, seconds, turns, usd are needed (got [])
 FAIL  sums over turns: the dictionary has no key &#x27;input_tokens&#x27;
@@ -121,7 +121,7 @@ print(request_usd(price_entry(&#x27;no-such-model&#x27;), {&#x27;input_tokens&#x
 
 <h3>7. Grade your answer</h3>
 <pre tabindex="0">python3.13 -B grade.py; echo &quot;exit $?&quot;</pre>
-<p><strong>Expected when you are done:</strong> ten PASS lines, <code>score: 10 of 10 checks passed</code> and <code>exit 0</code>. Anything else is a FAIL line with a reason: for a wrong number, the value you returned and the value wanted; for a missing key or an exception, the missing key or the error, without values. The reference answer, graded with <code>python3.13 -B grade.py --solution reference/totals_reference.py; echo "exit $?"</code>, gives (captured, with the interpreter line first: grade-reference):</p>
+<p><strong>Expected when you are done:</strong> ten PASS lines, <code>score: 10 of 10 checks passed</code> and <code>exit 0</code> (the command prints no interpreter line; the <code>Python 3.13.18</code> first line of the captured block below comes from the run kit). Anything else is a FAIL line with a reason: for a wrong number, the value you returned and the value wanted; for a missing key or an exception, the missing key or the error, without values. The reference answer, graded with <code>python3.13 -B grade.py --solution reference/totals_reference.py; echo "exit $?"</code>, gives (captured, with the interpreter line first: grade-reference):</p>
 <pre tabindex="0">Python 3.13.18
 PASS  exact keys and types
 PASS  sums over turns
@@ -141,7 +141,7 @@ exit 0</pre>
 
 <h3 id="negative">8. Show that the grader can fail</h3>
 <pre tabindex="0">python3.13 -B check_wrong.py; echo &quot;exit $?&quot;</pre>
-<p><strong>Expected:</strong> twenty-nine <code>OK</code> lines and <code>negative controls: all as expected</code>. The stub copy and each of twenty-seven wrong answers must fail, each at the check named for its mistake and, apart from the stub and the two answers that call <code>exit()</code> or <code>sys.exit()</code>, still passing at least one other check; the reference must pass. A grader that cannot fail proves nothing. Captured: negative-controls.</p>
+<p><strong>Expected:</strong> twenty-nine <code>OK</code> lines and <code>negative controls: all as expected</code>. This takes between about half a minute and two minutes (39 seconds and 82 seconds on two runs of the checks on one Mac, more than two minutes while the computer was busy), so wait for the last line. The captured block below starts with the interpreter line <code>Python 3.13.18</code>, which comes from the run kit and does not appear when you type the command. The stub copy and each of twenty-seven wrong answers must fail, each at the check named for its mistake and, apart from the stub and the two answers that call <code>exit()</code> or <code>sys.exit()</code>, still passing at least one other check; the reference must pass. A grader that cannot fail proves nothing. Captured: negative-controls.</p>
 <pre tabindex="0">Python 3.13.18
 OK   the stub: grader exit 1, all 10 checks failed
 OK   prices the summed tokens: grader exit 1, failed 3 of 10, including &#x27;price tier decided per request&#x27;
