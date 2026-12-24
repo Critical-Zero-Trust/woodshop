@@ -148,6 +148,7 @@ for message in runner:  # one message per turn; the runner calls your functions
 if message is not None and message.stop_reason == "tool_use":
     print("Stopped: turn cap reached before a final answer.")</code></pre>
 <pre tabindex="0"><code>scripts/run.sh tools_loop.py</code></pre>
+<p>This script also needs <code>ANTHROPIC_API_KEY</code> set in this terminal; without it, or with a wrong key, it ends as described under step 4 below.</p>
 <p class="note">The author kept this run with their own run tool, <code>runkit</code>, which is not published. <code>list_files</code> lists the Python scripts in the folder that holds <code>tools_loop.py</code>; in the author's code folder those were the four scripts named in the output above, and in <code>scripts/</code> of this repository they are this lesson's scripts, so your run lists other names and reads other files. The paid call is yours to make; nothing here was run from a clone with a real key.</p>
 
 <h2>Real tools wrap your existing code</h2>
@@ -176,7 +177,7 @@ Ran 4 tests in 0.000s
 OK
 checking: tire_calc.py</code></pre>
 <p class="note">Run kit <code>py313-test</code> (the kit's files are not published here).</p>
-<p>Then show the test can fail: flip the sign of the load transfer in a copy and run the same checks against it. This run is meant to fail (exit code 1):</p>
+<p>Then show the test can fail: flip the sign of the load transfer in a copy and run the same checks against it. This run is meant to fail (exit code 1). The output below is shortened: each failure&#x27;s heading line (<code>FAIL: test_...</code>), its traceback, and the blank, dashed and equals-sign lines between the failures are left out, and the time on the <code>Ran 4 tests</code> line differs from run to run:</p>
 <pre tabindex="0"><code>MUTANT="$(mktemp -d)/tire_calc_mutant.py"
 sed "s/\] + transfer)/] - transfer)/" scripts/tire_calc.py &gt; "$MUTANT"
 TIRE_CALC_PATH="$MUTANT" "$TIRE_VENV/bin/python" scripts/test_tire_calc.py</code></pre>
@@ -226,9 +227,11 @@ checking: tire_calc_mutant.py</code></pre>
   "limits": "Friction physics gives no tire width. Tire classes are assumed ranges, not sourced. Air drag, rolling resistance, rotating inertia and torque-converter gain are ignored. Two-wheel drive means rear-wheel drive here."
 }</code></pre>
 <p class="note">Run kit <code>py313-calc</code> (the kit's files are not published here).</p>
+<p>The comment at the top of <code>scripts/test_tire_calc.py</code> works the rear-wheel-drive case by hand and writes a rear load of 12313.7 N; the program prints 12313.6 N. The two differ only by rounding: the hand working rounds the drive force to 17755.4 N and the weight on the rear axle to 8825.99 N before the last step, and <code>tire_calc.py</code> keeps the unrounded values and rounds the result once. Both give a required friction coefficient of 1.442, and the test does not check the rear load itself.</p>
 
 <h3>Step 4: ask Claude, with the tool runner</h3>
 <pre tabindex="0"><code>scripts/run.sh agent_tires.py</code></pre>
+<p>If <code>ANTHROPIC_API_KEY</code> is not set (or is empty) in this terminal (a new terminal window does not have it), the script stops with a long traceback ending in <code>TypeError: "Could not resolve authentication method. ..."</code> and exit code 1: export the key in this terminal and run it again. If a key is set but wrong, the traceback ends in a line that starts <code>anthropic.AuthenticationError: 401</code>, and the rest of the line depends on the value (for example <code>invalid x-api-key</code> for a made-up value shaped like a key, <code>Invalid bearer token</code> for the unchanged <code>your-key-here</code>); the exit code is 1.</p>
 <pre tabindex="0"><code>Question: tire setup required for 500 ft lb torque, state assumptions; answer two wheel and AWD
 Stop reason: tool_use | usage: 1010 in, 56 out
 Tool call: tire_requirement {'torque_ftlb': 500}
