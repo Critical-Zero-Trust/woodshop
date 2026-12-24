@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tires": {
+      "command": "/ABSOLUTE/PATH/TO/tire-venv/bin/python",
+      "args": ["/ABSOLUTE/PATH/TO/scripts/mcp_tires.py"],
+      "env": { "TIRE_VENV": "/ABSOLUTE/PATH/TO/tire-venv" }
+    }
+  }
+}

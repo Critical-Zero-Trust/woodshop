@@ -13,6 +13,12 @@ with these exceptions. (1) The lesson 4 script scripts/agent_loop.py, which is p
 of it in the documentation of the lesson 4 handbook reproduce the code of the course's own published
 example script, so that the handbook stays readable if the course changes; the file carries a header
 saying so. (2) The Block 1 script first_call.py, and the copies of it in the Block 1
-documentation, are adapted from the request example of the course's lesson 1. The course's code in
-both is the course provider's, as published in the course; it is not covered by the Apache License 2.0
-or by CC BY 4.0 of this repository.
+documentation, are adapted from the request example of the course's lesson 1. (3) The lesson 6 script
+scripts/road_trip.py, and the listings of its lines in the documentation of the lesson 6 handbook, are
+adapted from the example script of the course's lesson "What is thinking?": the loop, the thinking and
+effort settings, the printing of thinking, text, stop reason and tool calls, and two comments are the course's, the tire tool, the question, the data, the model id, the turn cap and the model, turn and usage lines are
+the learner's; the file carries a header saying so. The lesson 6 script scripts/think_experiment.py adapts its loop and its printing of replies and tool calls from the same example, and its header says so. The course's code in all of these is the course
+provider's, as published in the course; it is not covered by the Apache License 2.0 or by CC BY 4.0 of
+this repository. Short quotations of the course, attributed, are not copies of its code: the header comment of the lesson 5 script tools_loop.py and two pages of the lesson 5 handbook quote two sentences (28 words) of the course lesson on tool use; the header names the lesson, the main page names it, and the wrong-ideas page shows the quotation inside a listing with a note saying where it is from. Question 10 in the same header and on the lesson 5 questions page also quotes the course's line "You execute, or you delegate the loop" (seven words). The lesson 5 scripts use the documented interface of the Anthropic SDK's tool runner
+and are not copies of the documentation's examples; the price figures in the totals
+lesson are list prices as the author read them, with a simplified cache rule, not the vendor's text. The lesson 5 and lesson 6 main pages reuse the section headings of the course's lesson pages, and say so.

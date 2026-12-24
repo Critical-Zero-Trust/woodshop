@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary</title>
+<link rel="stylesheet" href="../../2026-12-block01/docs/fonts.css"><link rel="stylesheet" href="../../2026-12-block01/docs/style.css">
+<link rel="stylesheet" href="glossary.css"></head>
+<body>
+<header><div class="wrap">
+<p class="kicker">Training handbook. Lesson 6. December 2026</p>
+<h1>What is thinking?</h1>
+<nav aria-label="Handbook pages"><ul><li><a href="index.html">How to do the lesson</a></li><li><a href="system.html">Sequence diagrams (SV-5)</a></li><li><a href="ov1.html">OV-1 production patterns</a></li><li><a href="questions.html">Points and questions</a></li><li><a href="wrong.html">Wrong ideas</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p>Words with a fixed meaning in these lessons.</p>
+<h2 id="agent">agent</h2><p>A program in which a <a class="gl" href="glossary.html#model">model</a><a class="gl-x" href="https://platform.claude.com/docs/en/models/overview" aria-label="model: Claude documentation">↗</a> decides the next step, using <a class="gl" href="glossary.html#tool">tools</a><a class="gl-x" href="https://code.claude.com/docs/en/glossary#tool" aria-label="tool: Claude documentation">↗</a>, until the task is done or a limit stops it.</p><p class="note"><a href="https://code.claude.com/docs/en/agent-sdk/overview">Claude documentation: agent</a></p>
+<h2 id="agent-loop">agent loop</h2><p>The code that sends a request, runs the <a class="gl" href="glossary.html#tool">tool</a> the <a class="gl" href="glossary.html#model">model</a> asked for, sends the result back and repeats until the <a class="gl" href="glossary.html#model">model</a> stops.</p><p class="note"><a href="https://code.claude.com/docs/en/glossary#agentic-loop">Claude documentation: agent loop</a></p>
+<h2 id="api-key">API key</h2><p>The secret string that identifies your account to the API and is billed for your requests. Keep it out of files and chats.</p><p class="note"><a href="https://platform.claude.com/docs/en/get-api-key">Claude documentation: API key</a></p>
+<h2 id="context-window">context window</h2><p>All the text a <a class="gl" href="glossary.html#model">model</a> can take into account in one request, including its own reply.</p><p class="note"><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude documentation: context window</a></p>
+<h2 id="effort">effort</h2><p>A setting that trades thoroughness for <a class="gl" href="glossary.html#token">tokens</a><a class="gl-x" href="https://platform.claude.com/docs/en/about-claude/glossary#tokens" aria-label="token: Claude documentation">↗</a>: how much the <a class="gl" href="glossary.html#model">model</a> spends on a response.</p><p class="note"><a href="https://platform.claude.com/docs/en/build-with-claude/effort">Claude documentation: effort</a></p>
+<h2 id="mcp">MCP</h2><p><a class="gl" href="glossary.html#model">Model</a> Context Protocol, a standard way to connect a <a class="gl" href="glossary.html#model">model</a>&#x27;s application to outside <a class="gl" href="glossary.html#tool">tools</a> and data.</p><p class="note"><a href="https://code.claude.com/docs/en/mcp">Claude documentation: MCP</a></p>
+<h2 id="messages-api">Messages API</h2><p>The API call that takes a list of messages and returns the <a class="gl" href="glossary.html#model">model</a>&#x27;s next one (POST /v1/messages).</p><p class="note"><a href="https://platform.claude.com/docs/en/api/messages">Claude documentation: Messages API</a></p>
+<h2 id="model">model</h2><p>The trained system that reads the input and writes the reply, named by a <a class="gl" href="glossary.html#model">model</a> id.</p><p class="note"><a href="https://platform.claude.com/docs/en/models/overview">Claude documentation: model</a></p>
+<h2 id="prompt">prompt</h2><p>The text given to a <a class="gl" href="glossary.html#model">model</a> to tell it what to do.</p><p class="note"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview">Claude documentation: prompt</a></p>
+<h2 id="sandbox">sandbox</h2><p>A restricted place to run commands, so they cannot reach files, network or secrets they should not.</p><p class="note"><a href="https://code.claude.com/docs/en/sandboxing">Claude documentation: sandbox</a></p>
+<h2 id="stop-reason">stop reason</h2><p>The field in a reply that says why the <a class="gl" href="glossary.html#model">model</a> stopped, for example because it finished, asked for a <a class="gl" href="glossary.html#tool">tool</a> or hit the <a class="gl" href="glossary.html#token">token</a> limit.</p><p class="note"><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Claude documentation: stop reason</a></p>
+<h2 id="subagent">subagent</h2><p>A second <a class="gl" href="glossary.html#agent">agent</a><a class="gl-x" href="https://code.claude.com/docs/en/agent-sdk/overview" aria-label="agent: Claude documentation">↗</a> given one task by the main <a class="gl" href="glossary.html#agent">agent</a>, with its own context.</p><p class="note"><a href="https://code.claude.com/docs/en/sub-agents">Claude documentation: subagent</a></p>
+<h2 id="system-prompt">system prompt</h2><p>Standing instructions sent with each request, apart from the conversation messages.</p><p class="note"><a href="https://code.claude.com/docs/en/glossary#system-prompt">Claude documentation: system prompt</a></p>
+<h2 id="thinking">thinking</h2><p>Reasoning the <a class="gl" href="glossary.html#model">model</a> writes before its answer. It is paid for as output <a class="gl" href="glossary.html#token">tokens</a>.</p><p class="note"><a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Claude documentation: thinking</a></p>
+<h2 id="token">token</h2><p>The unit of text a <a class="gl" href="glossary.html#model">model</a> reads and writes, and the unit the API bills.</p><p class="note"><a href="https://platform.claude.com/docs/en/about-claude/glossary#tokens">Claude documentation: token</a></p>
+<h2 id="tool">tool</h2><p>A function the <a class="gl" href="glossary.html#model">model</a> can ask for by name. Your code runs it; the <a class="gl" href="glossary.html#model">model</a> only asks. Lesson titles also use the word in its everyday sense, a program you run.</p><p class="note"><a href="https://code.claude.com/docs/en/glossary#tool">Claude documentation: tool</a></p>
+<h2 id="tool-result">tool result</h2><p>What your code sends back after running a requested <a class="gl" href="glossary.html#tool">tool</a>, marked with the id of the request.</p><p class="note"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Claude documentation: tool result</a></p>
+<h2 id="tool-use">tool use</h2><p>The <a class="gl" href="glossary.html#model">model</a> asking your code to run a <a class="gl" href="glossary.html#tool">tool</a>, with the input to run it with.</p><p class="note"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Claude documentation: tool use</a></p>
+</main>
+</body>
+</html>

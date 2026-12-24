@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points and questions | Price a run: totals()</title>
+<link rel="stylesheet" href="../../2026-12-block01/docs/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="glossary.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<p class="kicker">Training handbook. Claude Platform 101, small lesson. December 2026</p>
+<h1>Price a run: totals()</h1>
+<nav aria-label="Handbook pages"><ul><li><a href="index.html">How to do the lesson</a></li><li><a href="system.html">Sequence diagrams (SV-5)</a></li><li><a href="ov1.html">OV-1 and production patterns</a></li><li><a href="solution.html">Solution Development</a></li><li><a href="questions.html" aria-current=page>Points and questions</a></li><li><a href="wrong.html">What I got wrong</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="note"><strong>The worker lesson is not published here.</strong> The worker lesson and the run folders mentioned on this page are not published in this repository. Statements about links, branches, history and the repository's access describe the author's private copy at the time of the reviews.</p>
+
+<p>Decisions made while building the lesson, the production questions the lesson raises, and the points still open.</p>
+<h2>Decision: the finished function is not merged</h2>
+<p>In the worker lesson the finished <code>totals()</code> is not merged: on the main branch it stays a stub, otherwise step 8 of that lesson would pass for every reader before they write it. That is why this lesson keeps its own stub in <code>totals_lesson.py</code> (and a pristine copy in <code>stub/</code>) and the answer in <code>reference/</code>.</p>
+<h2>Production questions</h2>
+<p class="note">These answers are a design, not run: nothing here was built or tested. They are read from what the worker code writes today (<code>usage.json</code>, <code>trace.json</code>, <code>manifest.json</code>) and mark each place where production would have to add something.</p>
+<h3>Where would this data go if used in production?</h3>
+<ul>
+<li><strong>What the data is.</strong> <code>totals()</code> returns one small dictionary: four token sums, <code>seconds</code>, <code>turns</code> and <code>usd</code>. It is derived data. The source is the list of per-turn records, which the worker already writes beside the totals in <code>usage.json</code> (model served, <code>request_id</code>, <code>stop_reason</code>, <code>seconds</code>, usage).</li>
+<li><strong>Keep the per-turn records, not only the totals.</strong> A sum cannot be re-priced, split by model or traced to one request. Store the per-turn records as the append-only source of truth, and compute the totals when reading, or store them as a derived field next to the records.</li>
+<li><strong>Where.</strong> The run's evidence folder (<code>manifest.json</code>, <code>usage.json</code>, <code>trace.json</code>) goes to durable object storage. A small cost record (run id, model, per-turn counts, <code>usd</code>) goes to whatever metrics or log store the team already runs, so cost can be charted without opening a folder. Send it so that a store outage never stops a run.</li>
+<li><strong>What must not go with it.</strong> The cost record holds counts and ids only. The trace holds tool inputs and results, which can hold sensitive content, so it stays with the evidence folder under stricter access.</li>
+<li><strong>What production must add.</strong> The price table in force when <code>usd</code> was computed (its name and date), because <code>usd</code> is only as true as that table and is <code>None</code> when a price is unknown.</li>
+</ul>
+<h3>For how long would this data be useful?</h3>
+<ul>
+<li><strong>Counts (tokens, seconds, turns):</strong> as long as runs are compared with each other, for example before and after a prompt, model or effort change. They do not go out of date.</li>
+<li><strong><code>usd</code>:</strong> only for the price table it was computed with. Prices change, so store the tokens and the table version, and re-price from the tokens when the table changes. A stored <code>usd</code> alone loses its meaning when a price changes.</li>
+<li><strong><code>request_id</code>:</strong> useful for asking the provider's support about one request, but only while the provider still holds that request. The retention window is the provider's, and was not checked here.</li>
+<li><strong>The trace:</strong> useful for finding why a run behaved as it did, and for audit while someone may still ask. It carries the most content, so keep it the shortest.</li>
+<li><strong>Suggested order, longest to shortest:</strong> rolled-up totals per model and day, then the per-turn records, then the trace. The actual periods are a decision for whoever owns the data, not something this lesson settles.</li>
+</ul>
+<h3>How is the totals() data cross-indexed with the resulting request, response and evidence of the follow-on functions?</h3>
+<ul>
+<li><strong>What links today.</strong> <code>totals()</code> has no identifier of its own, because a sum belongs to no single request. It is linked through the records it was computed from. Each per-turn record carries the <code>request_id</code> of one request. Each trace entry carries a <code>turn</code> number that counts from 1 in the same loop, so trace entry <code>turn: 3</code> belongs to the third per-turn record. <code>usage.json</code> keeps the totals and the per-turn records together, so the totals can be recomputed and checked against them.</li>
+<li><strong>How the follow-on functions find it.</strong> <code>score.py</code> and <code>grade.py</code> read <code>usage.json</code> and <code>manifest.json</code> from the same run folder (one folder per replay, such as <code>E00</code>). The folder is today's only join key between cost, trace, manifest and scores.</li>
+<li><strong>The gap.</strong> There is no run id written into all three files. The folder name does the job on one disk, but it would not survive copying the cost record into a metrics store.</li>
+<li><strong>What production must add.</strong> One <code>run_id</code> written into <code>manifest.json</code>, <code>usage.json</code>, <code>trace.json</code> and every score record; each follow-on record then stores that <code>run_id</code> and, where it concerns one request, the <code>turn</code> and <code>request_id</code>. Then one question (why did run X cost this much?) walks run id, turn, request id and trace entry without guessing from folder names.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Is a "library call inside the loop" pattern wanted in the production-patterns set? (See the OV-1 page.)</li>
+<li>Every finding of every pass is covered by a learning card in <a href="solution.html#lesson-learned">What building this lesson taught</a> (with a <a href="solution.html#lesson-coverage">coverage table</a>). Eight fresh-clone critic passes failed on this lesson; the ninth, run on a commit of the author's private copy (its id is omitted here), passed. It passed with no high or medium finding and seven low ones, of which three concern the author's private copy and do not apply to this publication (a sentence about a failed clone, the branch history and linked run folders); one still applies, that the pages lean on the worker lesson for their evidence, and that lesson is not published here; the others, fixed afterwards: two known-gap statements differed in scope (fixed afterwards); the closing line about a second reader was stale (fixed afterwards); and the self-check script reported two false mismatches at the commit it shipped in (fixed afterwards). No human reviewer has reviewed the page yet; under the lesson rules a later change to steps or code needs a new pass.</li>
+<li>Whether the price numbers should be read from a price file instead of fixed in <code>prices.py</code> is not decided. They are fixed for this lesson either way.</li>
+</ul>
+
+</main>
+<footer><div class="wrap"><p>Written by the agent from the run folders. Followed from a fresh clone by critics (the latest pass passed); not yet reviewed by a human reviewer.</p></div></footer>
+</body>
+</html>

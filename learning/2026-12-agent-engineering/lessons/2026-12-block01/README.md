@@ -14,6 +14,8 @@ Read the [handbook as a web page](https://critical-zero-trust.github.io/woodshop
 
 Lesson 4 of the same block, the agent loop, has its own [handbook](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson04/docs/index.html); it links back to this one.
 
+The later lessons of the plan have their own handbooks: [lesson 5, what is tool use](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/docs/index.html), [lesson 6, what is thinking](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson06/docs/index.html) and [the totals() lesson](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-totals/docs/index.html). Lessons 5 and 6 use the environment from section 3, part A of this handbook; the totals() lesson needs only its steps 1 and 2.
+
 ## Run the scripts
 
 Follow the handbook's quickstart, [section 3, part A (steps 1 to 4) and part B](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-block01/docs/index.html#section-3-part-a): **part A, set up the environment:** (1) clone the repository and `cd` into this folder; (2) have `python3.13` on your PATH; (3) run `scripts/setup_venv.sh`, which makes a Python 3.13 virtual environment; (4) set `ANTHROPIC_API_KEY` in your environment. **Part B, run the checks:** `scripts/run.sh setup_check.py setup-check` and `scripts/run.sh first_call.py first-call` run the two lesson scripts and save their output under `scripts/evidence/`. You need an Anthropic API key; the second script makes a paid request. The handbook's quickstart says what was run, and by whom.

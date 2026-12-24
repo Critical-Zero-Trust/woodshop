@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What I got wrong | What is tool use?</title>
+<link rel="stylesheet" href="../../2026-12-block01/docs/fonts.css">
+<link rel="stylesheet" href="../../2026-12-block01/docs/style.css">
+<link rel="stylesheet" href="glossary.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<p class="kicker">Training handbook. Lesson 5. December 2026</p>
+<h1>What is tool use?</h1>
+<nav aria-label="Handbook pages"><ul><li><a href="index.html">How to do the lesson</a></li><li><a href="system.html">Sequence diagrams (SV-5)</a></li><li><a href="ov1.html">OV-1 production patterns</a></li><li><a href="questions.html">Points and questions</a></li><li><a href="wrong.html" aria-current=page>What I got wrong</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<h2>The first model, as drawn on a whiteboard: partly wrong</h2>
+<p>The wording is kept. The "Result" arrow points left and has no destination.</p>
+<p class="note">The drawing was made by hand as SVG to match the Mermaid source. It was not rendered by Mermaid.</p><figure><svg viewBox="0 0 360 400" role="img" aria-labelledby="wb-t wb-d">
+<title id="wb-t">The learner's model: matching a tool</title><desc id="wb-d">Under the heading Multiple tools "loaded" are four files, Tool.1.cfg.json to Tool.4.cfg.json, braced together into a diamond "matching tool?". A "promt" (the drawing's spelling; it reads as prompt) enters the diamond. No leads to "General LLM model". Yes leads to "stop: use tool", then "call Tool", then an arrow labelled "Result" pointing left.</desc>
+<defs><marker id="wb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="180" y="18" text-anchor="middle">Multiple tools "loaded"</text><rect class="box" x="8" y="30" width="80" height="44" rx="4"/><text x="48" y="47" text-anchor="middle" class="b">Tool.1</text><text x="48" y="67" text-anchor="middle">.cfg.json</text><rect class="box" x="96" y="30" width="80" height="44" rx="4"/><text x="136" y="47" text-anchor="middle" class="b">Tool.2</text><text x="136" y="67" text-anchor="middle">.cfg.json</text><rect class="box" x="184" y="30" width="80" height="44" rx="4"/><text x="224" y="47" text-anchor="middle" class="b">Tool.3</text><text x="224" y="67" text-anchor="middle">.cfg.json</text><rect class="box" x="272" y="30" width="80" height="44" rx="4"/><text x="312" y="47" text-anchor="middle" class="b">Tool.4</text><text x="312" y="67" text-anchor="middle">.cfg.json</text><path class="ln" d="M20 82Q20 98 36 98H164Q180 98 180 114Q180 98 196 98H324Q340 98 340 82"/><path class="ln" d="M180 114V150" marker-end="url(#wb-a)"/><path class="box" d="M180 150L270 190L180 230L90 190z"/><text x="180" y="186" text-anchor="middle">matching</text><text x="180" y="204" text-anchor="middle">tool?</text><text x="8" y="160" text-anchor="start">promt</text><path class="ln" d="M50 156H110L130 172" marker-end="url(#wb-a)"/><path class="ln" d="M90 190H60V276" marker-end="url(#wb-a)"/><text x="52" y="240" text-anchor="end">No</text><rect class="box" x="8" y="280" width="130" height="56" rx="4"/><text x="73" y="303" text-anchor="middle" class="b">General</text><text x="73" y="323" text-anchor="middle">LLM model</text><path class="ln" d="M270 190H280V276" marker-end="url(#wb-a)"/><text x="288" y="240" text-anchor="start">yes</text><rect class="box" x="210" y="280" width="140" height="36" rx="4"/><text x="280" y="303" text-anchor="middle" class="b">stop: use tool</text><path class="ln" d="M280 316V346" marker-end="url(#wb-a)"/><rect class="box" x="210" y="350" width="140" height="36" rx="4"/><text x="280" y="373" text-anchor="middle" class="b">call Tool</text><path class="ln" d="M210 368H110" marker-end="url(#wb-a)"/><text x="160" y="358" text-anchor="middle">Result</text>
+</svg><figcaption><strong>Text version:</strong> Under the heading Multiple <a class="gl" href="glossary.html#tool">tools</a><a class="gl-x" href="https://code.claude.com/docs/en/glossary#tool" aria-label="tool: Claude documentation">↗</a> "loaded" are four files, Tool.1.cfg.json to Tool.4.cfg.json, braced together into a diamond "matching <a class="gl" href="glossary.html#tool">tool</a>?". A "promt" (the drawing's spelling; it reads as <a class="gl" href="glossary.html#prompt">prompt</a><a class="gl-x" href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview" aria-label="prompt: Claude documentation">↗</a>) enters the diamond. No leads to "General LLM <a class="gl" href="glossary.html#model">model</a><a class="gl-x" href="https://platform.claude.com/docs/en/models/overview" aria-label="model: Claude documentation">↗</a>". Yes leads to "stop: use <a class="gl" href="glossary.html#tool">tool</a>", then "call <a class="gl" href="glossary.html#tool">Tool</a>", then an arrow labelled "Result" pointing left.</figcaption></figure><p>Mermaid source (<code>flow-mental-model.mmd</code>, a file that is not published here):</p>
+<pre tabindex="0"><code>flowchart TB
+  subgraph LOADED["Multiple tools #quot;loaded#quot;"]
+    T1["Tool.1.cfg.json"]
+    T2["Tool.2.cfg.json"]
+    T3["Tool.3.cfg.json"]
+    T4["Tool.4.cfg.json"]
+  end
+  P["promt"] --&gt; M{"matching tool?"}
+  LOADED --&gt; M
+  M -- No --&gt; G["General LLM model"]
+  M -- yes --&gt; S["stop: use tool"]
+  S --&gt; C["call Tool"]
+  C -- Result --&gt; R[" "]
+</code></pre>
+<h2>Three wrong ideas in the first drawing</h2><p>The drawing above is kept as first made. It gets one thing right: <code>tool_use</code> is a stop, and your side does the call. Three parts are wrong, and are worth keeping visible. The reasons they are tempting are the study partner's judgment, not a measured survey.</p><h3>Wrong idea: "No matching tool" sends the prompt to a separate general LLM.</h3><p><strong>Why it is easy to believe.</strong> Ordinary programs route this way: a dispatcher matches a command, and anything unmatched falls through to a default handler. Chat products also look like two things, "the assistant" and "the <a class="gl" href="glossary.html#tool">tools</a>". [unsourced judgment]</p><p><strong>Correct way to think.</strong> One <a class="gl" href="glossary.html#model">model</a>. It reads the <a class="gl" href="glossary.html#prompt">prompt</a> and the <a class="gl" href="glossary.html#tool">tool</a> list together, and either answers in words or asks for a <a class="gl" href="glossary.html#tool">tool</a>. Not using a <a class="gl" href="glossary.html#tool">tool</a> is one of its choices, not a different system. [<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>]</p><h3>Wrong idea: A matching step picks the tool before the model is involved.</h3><p><strong>Why it is easy to believe.</strong> The files are "loaded" up front, so it is natural to picture something searching them, like a plugin registry or a menu lookup. [unsourced judgment]</p><p><strong>Correct way to think.</strong> The match <em>is</em> the <a class="gl" href="glossary.html#model">model</a> reading the descriptions. Your code does no matching; it offers the list and runs what is asked. A vague description is therefore a routing bug. [<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">define tools</a>]</p><h3>Wrong idea: The tool result goes out to the person who asked.</h3><p><strong>Why it is easy to believe.</strong> A function call normally returns to its caller, and the person is the one who started things. [unsourced judgment]</p><p><strong>Correct way to think.</strong> The caller is the <a class="gl" href="glossary.html#model">model</a>. The result goes back into the conversation, the <a class="gl" href="glossary.html#model">model</a> reads it, then either calls another <a class="gl" href="glossary.html#tool">tool</a> or writes the answer the person sees. That return trip is the loop. [<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>]</p><p><strong>One sentence to keep:</strong> the <a class="gl" href="glossary.html#model">model</a> is the decider and the caller; your code is the hands.</p>
+<h2>The corrected model</h2>
+<ul><li>There is one <a class="gl" href="glossary.html#model">model</a>, not a matcher plus a general <a class="gl" href="glossary.html#model">model</a>. With no matching <a class="gl" href="glossary.html#tool">tool</a> it answers in text and <code>stop_reason</code> is <code>end_turn</code>; with a match it emits <code>tool_use</code>. [<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">tool use overview</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>]</li><li>The <a class="gl" href="glossary.html#model">model</a> has the <a class="gl" href="glossary.html#tool">tool</a> list on every turn. A hand-written loop sends it with each request; the tool runner sends it once and continues a message thread. [<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">handle tool calls</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/message-threads">message threads</a>]</li><li>The result goes back to the <a class="gl" href="glossary.html#model">model</a>, which decides again: another <a class="gl" href="glossary.html#tool">tool</a> or a final answer. [<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>]</li><li>Keeping one config JSON file per <a class="gl" href="glossary.html#tool">tool</a> is a fine way to store definitions. The API takes them as one <code>tools</code> array (with each request in a hand-written loop, once when the thread is created in the tool runner), so your code loads the files into that array. [<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">define tools</a>]</li><li>The cap is your setting. Other <a class="gl" href="glossary.html#stop-reason">stop reasons</a><a class="gl-x" href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" aria-label="stop reason: Claude documentation">↗</a>, such as <code>max_tokens</code> or <code>refusal</code>, also end the loop and are left out of the drawing. [<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>]</li></ul>
+<p class="note">The drawing was made by hand as SVG to match the Mermaid source. It was not rendered by Mermaid.</p><figure><svg viewBox="0 0 360 636" role="img" aria-labelledby="rf-t rf-d">
+<title id="rf-t">Study partner's suggested refinement</title><desc id="rf-d">The model sees the messages and the tools array on each turn. The model decides. On stop_reason end_turn the same model replies with text, so there is no separate general model. On tool_use your code, or the runner, runs the tool and adds the tool_result to the messages; if the turn cap is not reached they go back to the model, which decides again. At the cap the loop stops and the last results are not sent.</desc>
+<defs><marker id="rf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="box" x="60" y="8" width="250" height="56" rx="4"/><text x="185" y="31" text-anchor="middle" class="b">Each turn</text><text x="185" y="51" text-anchor="middle">messages + tools array</text><path class="ln" d="M185 64V96" marker-end="url(#rf-a)"/><rect class="box" x="80" y="100" width="210" height="56" rx="4"/><text x="185" y="123" text-anchor="middle" class="b">The model</text><text x="185" y="143" text-anchor="middle">decides</text><path class="ln" d="M185 156V188" marker-end="url(#rf-a)"/><path class="box" d="M185 192L275 224L185 256L95 224z"/><text x="185" y="229" text-anchor="middle">stop_reason?</text><path class="ln" d="M185 256V300" marker-end="url(#rf-a)"/><text x="193" y="282" text-anchor="start">tool_use</text><rect class="box" x="60" y="304" width="250" height="56" rx="4"/><text x="185" y="327" text-anchor="middle" class="b">Your code (or runner)</text><text x="185" y="347" text-anchor="middle">runs the tool</text><path class="ln" d="M185 360V388" marker-end="url(#rf-a)"/><rect class="box" x="60" y="392" width="250" height="56" rx="4"/><text x="185" y="415" text-anchor="middle" class="b">Add tool_result</text><text x="185" y="435" text-anchor="middle">to messages</text><path class="ln" d="M185 448V476" marker-end="url(#rf-a)"/><path class="box" d="M185 480L275 510L185 540L95 510z"/><text x="185" y="515" text-anchor="middle">cap hit?</text><path class="ln" d="M95 510H24V36H56" marker-end="url(#rf-a)"/><text x="32" y="490" text-anchor="start">no</text><path class="ln" d="M275 224H340V564" marker-end="url(#rf-a)"/><text x="336" y="200" text-anchor="end">end_turn</text><rect class="box" x="200" y="568" width="152" height="56" rx="4"/><text x="276" y="591" text-anchor="middle" class="b">Model replies</text><text x="276" y="611" text-anchor="middle">with text</text><path class="ln" d="M185 540V564" marker-end="url(#rf-a)"/><text x="177" y="558" text-anchor="end">yes</text><rect class="box bad" x="12" y="568" width="176" height="56" rx="4"/><text x="100" y="591" text-anchor="middle" class="b">Stop: results</text><text x="100" y="611" text-anchor="middle">not sent back</text>
+</svg><figcaption><strong>Text version:</strong> The model sees the messages and the <a class="gl" href="glossary.html#tool">tools</a> array on each turn. The <a class="gl" href="glossary.html#model">model</a> decides. On stop_reason end_turn the same <a class="gl" href="glossary.html#model">model</a> replies with text, so there is no separate general <a class="gl" href="glossary.html#model">model</a>. On tool_use your code, or the runner, runs the <a class="gl" href="glossary.html#tool">tool</a> and adds the tool_result to the messages; if the turn cap is not reached they go back to the <a class="gl" href="glossary.html#model">model</a>, which decides again. At the cap the loop stops and the last results are not sent.</figcaption></figure><p>Mermaid source (<code>flow-mental-model-refined.mmd</code>, a file that is not published here):</p>
+<pre tabindex="0"><code>%% study partner's suggested refinement
+flowchart TB
+  REQ["Each turn: messages + tools array"] --&gt; M["The model decides"]
+  M --&gt; SR{"stop_reason?"}
+  SR -- end_turn --&gt; TXT["The same model replies with text"]
+  SR -- tool_use --&gt; RUN["Your code, or the runner, runs the tool"]
+  RUN --&gt; ADD["Add tool_result to messages"]
+  ADD --&gt; CAP{"turn cap hit?"}
+  CAP -- no --&gt; REQ
+  CAP -- yes --&gt; STOP["Stop: last results not sent back"]
+</code></pre>
+<p>The corrected <a class="gl" href="glossary.html#model">model</a> as programs and files is on <a href="system.html">Sequence diagrams</a>.</p>
+<h2>The broken tool</h2>
+<p>The first version of <code>read_file</code> had two bugs. The <a class="gl" href="glossary.html#model">model</a> cannot see the function; all it gets is the result or the error text.</p>
+<h3>What was observed</h3>
+<p>Same question, same <a class="gl" href="glossary.html#model">model</a>, same turn cap. One run each is shown; a second run of the fixed version gave the same answer. Several things changed between the broken and the fixed run (both bugs and what list_files returns), so this is an observation and not a proven property.</p>
+<table><tr><th>Measure</th><th>Broken <a class="gl" href="glossary.html#tool">tool</a></th><th>Fixed <a class="gl" href="glossary.html#tool">tool</a></th></tr>
+<tr><td>Turns</td><td>5</td><td>3</td></tr>
+<tr><td><a class="gl" href="glossary.html#tool">Tool</a> calls</td><td>10 (all 9 reads failed)</td><td>5</td></tr>
+<tr><td><a class="gl" href="glossary.html#token">Tokens</a><a class="gl-x" href="https://platform.claude.com/docs/en/about-claude/glossary#tokens" aria-label="token: Claude documentation">↗</a> in / out</td><td>6,670 / 1,368</td><td>4,139 / 774</td></tr>
+<tr><td>Estimated cost, Haiku 5.5 list price</td><td>$0.0014</td><td>$0.0008</td></tr>
+<tr><td>Answer</td><td>None; said it could not tell</td><td>Both capped scripts, cap 10</td></tr></table>
+
+<h3>The two bugs</h3>
+<table><tr><th>Bug</th><th>What the <a class="gl" href="glossary.html#model">model</a> saw</th><th>What the <a class="gl" href="glossary.html#model">model</a> did</th></tr>
+<tr><td>Path joined to the folder the script was started from, not the code folder</td><td>"outside the code folder" for a file that is inside it</td><td>Retried with full paths: the message sent it after the wrong fix</td></tr>
+<tr><td>An unfinished <code>raise</code> left in <code>read_file</code></td><td>"read_file is not written yet"</td><td>Tried once more, then stopped and asked for the file contents</td></tr></table>
+<p><strong>Also found:</strong> <code>list_files</code> returned full paths, so local folder names were sent to the API. It now returns names only. A <a class="gl" href="glossary.html#tool-result">tool result</a><a class="gl-x" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" aria-label="tool result: Claude documentation">↗</a> is data that leaves your machine.</p>
+<p><strong>What to take from it</strong> (study partner's judgment): write error text for the <a class="gl" href="glossary.html#model">model</a>, true and specific; an accurate error lets it recover, a wrong one costs turns. Here the <a class="gl" href="glossary.html#model">model</a> did not guess an answer, but one run does not show it never will.</p>
+
+<h3>Broken run</h3><pre style="white-space:pre-wrap">Stop reason: tool_use | usage: 488 in, 26 out
+Tool call: list_files {}
+Stop reason: tool_use | usage: 819 in, 200 out
+Tool call: read_file {&#x27;path&#x27;: &#x27;first_call.py&#x27;}
+Tool call: read_file {&#x27;path&#x27;: &#x27;tools_loop.py&#x27;}
+Tool call: read_file {&#x27;path&#x27;: &#x27;agent_loop.py&#x27;}
+Tool call: read_file {&#x27;path&#x27;: &#x27;setup_check.py&#x27;}
+Stop reason: tool_use | usage: 1193 in, 659 out
+The reads failed with a path error, so I&#x27;ll retry using the full paths that `list_files` returned.
+Tool call: read_file {&#x27;path&#x27;: &#x27;&lt;repo&gt;/code/first_call.py&#x27;}
+Tool call: read_file {&#x27;path&#x27;: &#x27;&lt;repo&gt;/code/tools_loop.py&#x27;}
+Tool call: read_file {&#x27;path&#x27;: &#x27;&lt;repo&gt;/code/agent_loop.py&#x27;}
+Tool call: read_file {&#x27;path&#x27;: &#x27;&lt;repo&gt;/code/setup_check.py&#x27;}
+Stop reason: tool_use | usage: 1990 in, 162 out
+The tool returned a different error this time. I&#x27;ll try once more with a single file.
+Tool call: read_file {&#x27;path&#x27;: &#x27;agent_loop.py&#x27;}
+Stop reason: end_turn | usage: 2180 in, 321 out
+I couldn&#x27;t determine which script sets a turn cap, because I couldn&#x27;t read any of the four scripts.
+
+`list_files` found four scripts in the `code` folder: `first_call.py`, `tools_loop.py`, `agent_loop.py`, and `setup_check.py`. Every `read_file` call failed:
+
+- With bare file names, the tool said the paths were outside the code folder.
+- With the full paths from `list_files`, it said &quot;read_file is not written yet.&quot;
+- One more try with a bare name gave the outside-the-folder error again.
+
+The errors contradict each other and don&#x27;t point to a fix I can make from here. I don&#x27;t want to guess at an answer, because a turn cap is easy to misread from a name alone.
+
+If you can paste the contents of `tools_loop.py` and `agent_loop.py` here, I&#x27;ll find the cap. Those two look most likely to have a turn loop, but I haven&#x27;t confirmed that.</pre>
+<p>Evidence: run kit <code>tools-loop</code> (its files are not published here).</p>
+<h3>What changed in the code</h3><pre style="white-space:pre-wrap">--- broken run
++++ fixed run
+@@ -2,6 +2,7 @@
+ # Core components: name, description, input_schema, 
+ # Description is how Claude matches the tool to the user&#x27;s request/query.
+ # Tool Runner is SDK wrapper around executing tools based on Claude&#x27;s instructions, reducing the overall amount of code needed to handle tool calls manually.
++# If you create or have issues with your code, these will propogate into the tool runner and affect Claude&#x27;s behavior.
+ 
+ ## Quote: tool is a function you define and expose to Claude. You describe what it does and what inputs it takes, and Claude decides when to call it.
+ 
+@@ -27,7 +28,9 @@
+     file_path = CODE_DIR / &quot;*.py&quot;
+     import glob
+     files = glob.glob(str(file_path))
+-    return &quot;\n&quot;.join(files) if files else &quot;No Python scripts found.&quot;
++    # Names only: full paths would send private folder names to the API.
++    names = sorted(Path(f).name for f in files)
++    return &quot;\n&quot;.join(names) if names else &quot;No Python scripts found.&quot;
+ 
+ 
+ @beta_tool
+@@ -37,11 +40,13 @@
+     Args:
+         path: File name inside the code folder, for example agent_loop.py.
+     &quot;&quot;&quot;
+-    # TODO: your code. Refuse paths outside CODE_DIR by raising ToolError.
+-    file_path = Path(os.getcwd()) / path
+-    if not file_path.resolve().is_relative_to(CODE_DIR):
++    # Join to the code folder, not the folder the script was started from.
++    file_path = (CODE_DIR / path).resolve()
++    if not file_path.is_relative_to(CODE_DIR):
+         raise ToolError(&quot;Access to paths outside the code folder is not allowed.&quot;)
+-    raise ToolError(&quot;read_file is not written yet&quot;)
++    if not file_path.is_file():
++        raise ToolError(f&quot;No file named {path} in the code folder.&quot;)
++    return file_path.read_text()
+ 
+ 
+ client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment</pre>
+<p class="note">The line starting with "## Quote:" in this listing is a quotation from the course lesson on tool use, the same two sentences the main page quotes with the lesson named.</p>
+</main>
+<footer class="wrap"><p>Assembled in December 2026 from the lesson page, public documentation, the installed SDK source, the run kits and the learner's notes. Written by an agent for the learner.</p></footer>
+</body>
+</html>

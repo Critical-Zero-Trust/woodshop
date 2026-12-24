@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to do the lesson | What is tool use?</title>
+<link rel="stylesheet" href="../../2026-12-block01/docs/fonts.css">
+<link rel="stylesheet" href="../../2026-12-block01/docs/style.css">
+<link rel="stylesheet" href="glossary.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<p class="kicker">Training handbook. Lesson 5. December 2026</p>
+<h1>What is tool use?</h1>
+<nav aria-label="Handbook pages"><ul><li><a href="index.html" aria-current=page>How to do the lesson</a></li><li><a href="system.html">Sequence diagrams (SV-5)</a></li><li><a href="ov1.html">OV-1 production patterns</a></li><li><a href="questions.html">Points and questions</a></li><li><a href="wrong.html">What I got wrong</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p>How to work through <a href="https://academy.claude.com/courses/claude-platform-101/what-is-tool-use">the lesson</a> end to end, under its own section headings. Run the commands from a clone of the public repository. Set up first: <a href="https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-block01/docs/index.html#section-3-part-a">Block 1 handbook, section 3, part A, steps 1 to 4</a>. The four steps are: clone the repository, have Python 3.13, run <code>scripts/setup_venv.sh</code> in the Block 1 lesson folder, and set <code>ANTHROPIC_API_KEY</code>. Then, in the same terminal (so that the key from step 4 is still set) and from the Block 1 lesson folder where part A left you, <code>cd ../2026-12-lesson05/</code>. Every command below runs from that lesson folder, the one that holds <code>scripts/</code> and <code>docs/</code>. <code>scripts/run.sh NAME.py</code> runs one of the lesson's scripts with the Python 3.13 virtual environment that step 3 made in the Block 1 lesson folder (it has the <code>anthropic</code> package, 2.22.0, which the runs used) and refuses any other Python; if your clone does not keep the execute bit, start it with <code>bash scripts/run.sh</code>. The calculation itself and its tests need only Python 3.13. The <a class="gl" href="glossary.html#api-key">API key</a><a class="gl-x" href="https://platform.claude.com/docs/en/get-api-key" aria-label="API key: Claude documentation">↗</a> is in <code>ANTHROPIC_API_KEY</code> and is never written into a file or command. Steps that call the API cost money.</p>
+
+<h2>What a tool is</h2>
+<blockquote><p>"A <a class="gl" href="glossary.html#tool">tool</a><a class="gl-x" href="https://code.claude.com/docs/en/glossary#tool" aria-label="tool: Claude documentation">↗</a> is a function you define and expose to Claude. You describe what it does and what inputs it takes, and Claude decides when to call it."</p></blockquote>
+<p>(Quote as the learner recorded it from <a href="https://academy.claude.com/courses/claude-platform-101/what-is-tool-use">lesson 5</a>.) The round trip: your program sends the question and the <a class="gl" href="glossary.html#tool">tool</a> list; the <a class="gl" href="glossary.html#model">model</a><a class="gl-x" href="https://platform.claude.com/docs/en/models/overview" aria-label="model: Claude documentation">↗</a> answers with a <code>tool_use</code> request; your program runs the function and sends back a <code>tool_result</code>; the <a class="gl" href="glossary.html#model">model</a> continues (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>). The <a class="gl" href="glossary.html#model">model</a> never runs your code.</p>
+
+
+
+
+<!-- ov1:start -->
+<h2 id="ov1">Where the files are and which arrows are API calls</h2>
+<p><strong>A <a class="gl" href="glossary.html#tool">tool</a> is a definition sent in the API request, plus your code. It needs neither Claude Desktop nor the Claude Code command line.</strong> Any program that can call the Claude API can offer <a class="gl" href="glossary.html#tool">tools</a>; the <a class="gl" href="glossary.html#model">model</a> asks, and your program runs the code (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>). Desktop (step 5 below) is one optional front end.</p>
+<figure style="max-width:1000px"><div class="scroll" tabindex="0"><svg viewBox="0 0 1000 730" style="min-width:760px;max-width:1000px" role="img" aria-label="OV-1 of the tire example: files and API calls"><defs><marker id="m-api" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a23a3a"/></marker><marker id="m-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0a3161"/></marker><marker id="m-local" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1a1a2e"/></marker></defs><rect x="330" y="20" width="340" height="650" rx="10" fill="rgb(10,49,97)" fill-opacity="0.06" stroke="#1a1a2e" stroke-width="1" stroke-dasharray="3 3"/><text x="340" y="38" font-size="12.5" text-anchor="start" fill="#1a1a2e" font-weight="700">Your computer: scripts/</text><rect x="10" y="90" width="180" height="130" rx="6" fill="#ffffff" stroke="#0a3161" stroke-width="2"/><g transform="translate(18,98)" fill="none" stroke="#0a3161" stroke-width="2" stroke-linejoin="round"><circle cx="14" cy="8" r="6"/><path d="M3 27 C3 15 25 15 25 27 Z"/></g><text x="54" y="117" font-size="14" text-anchor="start" fill="#1a1a2e" font-weight="700">Requester</text><text x="20" y="146" font-size="12" text-anchor="start" fill="#1a1a2e">the question; in this</text><text x="20" y="163" font-size="12" text-anchor="start" fill="#1a1a2e">example it is typed</text><text x="20" y="180" font-size="12" text-anchor="start" fill="#1a1a2e">into agent_tires.py</text><text x="20" y="197" font-size="12" text-anchor="start" fill="#1a1a2e">as QUESTION</text><rect x="350" y="90" width="300" height="240" rx="6" fill="#ffffff" stroke="#0a3161" stroke-width="2"/><g transform="translate(358,98)" fill="none" stroke="#0a3161" stroke-width="2" stroke-linejoin="round"><path d="M5 2 H18 L24 8 V26 H5 Z M18 2 V8 H24"/><path d="M9 13 H20 M9 17 H20 M9 21 H16"/></g><text x="394" y="117" font-size="14" text-anchor="start" fill="#1a1a2e" font-weight="700">agent_tires.py</text><text x="360" y="146" font-size="12" text-anchor="start" fill="#1a1a2e">AGENT: main orchestrator</text><text x="360" y="163" font-size="12" text-anchor="start" fill="#1a1a2e">Block 1 venv Python + anthropic</text><text x="360" y="180" font-size="12" text-anchor="start" fill="#1a1a2e">tool definition + the loop</text><text x="360" y="197" font-size="12" text-anchor="start" fill="#1a1a2e">key: ANTHROPIC_API_KEY</text><rect x="350" y="410" width="300" height="80" rx="6" fill="#ffffff" stroke="#0a3161" stroke-width="2"/><g transform="translate(358,418)" fill="none" stroke="#0a3161" stroke-width="2" stroke-linejoin="round"><path d="M5 2 H18 L24 8 V26 H5 Z M18 2 V8 H24"/><path d="M9 13 H20 M9 17 H20 M9 21 H16"/></g><text x="394" y="437" font-size="14" text-anchor="start" fill="#1a1a2e" font-weight="700">tire_run.py</text><text x="360" y="466" font-size="12" text-anchor="start" fill="#1a1a2e">imported by the agent, same process</text><rect x="350" y="550" width="300" height="100" rx="6" fill="#ffffff" stroke="#1a1a2e" stroke-width="2"/><g transform="translate(358,558)" fill="none" stroke="#0a3161" stroke-width="2" stroke-linejoin="round"><path d="M5 2 H18 L24 8 V26 H5 Z M18 2 V8 H24"/><path d="M9 13 H20 M9 17 H20 M9 21 H16"/></g><text x="394" y="577" font-size="14" text-anchor="start" fill="#1a1a2e" font-weight="700">tire_calc.py</text><text x="360" y="606" font-size="12" text-anchor="start" fill="#1a1a2e">TOOL: the calculation</text><text x="360" y="623" font-size="12" text-anchor="start" fill="#1a1a2e">own process, $TIRE_VENV Python</text><text x="360" y="640" font-size="12" text-anchor="start" fill="#1a1a2e">JSON in, JSON out</text><rect x="810" y="90" width="180" height="240" rx="6" fill="#ffffff" stroke="#0a3161" stroke-width="2"/><g transform="translate(818,98)" fill="none" stroke="#0a3161" stroke-width="2" stroke-linejoin="round"><path d="M7 23 C0 23 0 13 7 13 C7 4 20 3 21 11 C29 11 29 23 21 23 Z"/></g><text x="854" y="117" font-size="14" text-anchor="start" fill="#1a1a2e" font-weight="700">Claude API</text><text x="820" y="146" font-size="12" text-anchor="start" fill="#1a1a2e">Anthropic&#x27;s servers</text><text x="820" y="163" font-size="12" text-anchor="start" fill="#1a1a2e">api.anthropic.com</text><text x="820" y="180" font-size="12" text-anchor="start" fill="#1a1a2e"></text><text x="820" y="197" font-size="12" text-anchor="start" fill="#1a1a2e">picks the tool and</text><text x="820" y="214" font-size="12" text-anchor="start" fill="#1a1a2e">writes the answer;</text><text x="820" y="231" font-size="12" text-anchor="start" fill="#1a1a2e">runs none of your</text><text x="820" y="248" font-size="12" text-anchor="start" fill="#1a1a2e">code</text><path d="M190 125 L350 125" fill="none" stroke="#1a1a2e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m-local)"/><rect x="259.0" y="89" width="22" height="22" rx="11" fill="#1a1a2e"/><text x="270.0" y="104.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">1</text><text x="270" y="143" font-size="12" text-anchor="middle" fill="#1a1a2e">question</text><path d="M650 125 L810 125" fill="none" stroke="#a23a3a" stroke-width="4" marker-end="url(#m-api)"/><rect x="719.0" y="99" width="22" height="22" rx="11" fill="#1a1a2e"/><text x="730.0" y="114.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">2</text><text x="730" y="142" font-size="11.5" text-anchor="middle" fill="#1a1a2e">question + tool</text><path d="M810 180 L650 180" fill="none" stroke="#a23a3a" stroke-width="4" marker-end="url(#m-api)"/><rect x="719.0" y="154" width="22" height="22" rx="11" fill="#1a1a2e"/><text x="730.0" y="169.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">2</text><text x="730" y="197" font-size="11.5" text-anchor="middle" fill="#1a1a2e">tool_use: name, input</text><path d="M650 255 L810 255" fill="none" stroke="#a23a3a" stroke-width="4" marker-end="url(#m-api)"/><rect x="719.0" y="229" width="22" height="22" rx="11" fill="#1a1a2e"/><text x="730.0" y="244.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">4</text><text x="730" y="272" font-size="11.5" text-anchor="middle" fill="#1a1a2e">tool_result (continues the thread)</text><path d="M810 310 L650 310" fill="none" stroke="#a23a3a" stroke-width="4" marker-end="url(#m-api)"/><rect x="719.0" y="284" width="22" height="22" rx="11" fill="#1a1a2e"/><text x="730.0" y="299.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">4</text><text x="730" y="327" font-size="11.5" text-anchor="middle" fill="#1a1a2e">tool_use or end_turn</text><path d="M440 330 L440 410" fill="none" stroke="#1a1a2e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m-local)"/><rect x="452" y="341" width="22" height="22" rx="11" fill="#1a1a2e"/><text x="463.0" y="356.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">3</text><text x="452" y="384" font-size="12" text-anchor="start" fill="#1a1a2e">run_calc(inputs)</text><path d="M420 490 L420 550" fill="none" stroke="#1a1a2e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m-local)"/><rect x="432" y="497" width="22" height="22" rx="11" fill="#1a1a2e"/><text x="443.0" y="512.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">3</text><text x="432" y="536" font-size="12" text-anchor="start" fill="#1a1a2e">starts with JSON</text><path d="M610 550 L610 490" fill="none" stroke="#1a1a2e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m-local)"/><text x="600" y="525" font-size="12" text-anchor="end" fill="#1a1a2e">result JSON</text><path d="M590 410 L590 330" fill="none" stroke="#1a1a2e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m-local)"/><text x="580" y="375" font-size="12" text-anchor="end" fill="#1a1a2e">result</text><rect x="889.0" y="354" width="22" height="22" rx="11" fill="#1a1a2e"/><text x="900.0" y="369.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">N</text><text x="900" y="391" font-size="12" text-anchor="middle" fill="#1a1a2e">reply is tool_use?</text><text x="900" y="406" font-size="12" text-anchor="middle" fill="#1a1a2e">repeat 3 and 4</text><text x="900" y="421" font-size="12" text-anchor="middle" fill="#1a1a2e">(cap: 6 turns)</text><path d="M350 200 L190 200" fill="none" stroke="#1a1a2e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m-local)"/><rect x="252.0" y="213" width="36" height="22" rx="11" fill="#1a1a2e"/><text x="270.0" y="228.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">End</text><text x="270" y="250" font-size="12" text-anchor="middle" fill="#1a1a2e">answer printed</text><path d="M20 712 L70 712" fill="none" stroke="#a23a3a" stroke-width="4" marker-end="url(#m-api)"/><text x="80" y="716" font-size="12" text-anchor="start" fill="#1a1a2e">Claude API call</text><path d="M240 712 L290 712" fill="none" stroke="#0a3161" stroke-width="2.5" marker-end="url(#m-net)"/><text x="300" y="716" font-size="12" text-anchor="start" fill="#1a1a2e">other network call</text><path d="M480 712 L530 712" fill="none" stroke="#1a1a2e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#m-local)"/><text x="540" y="716" font-size="12" text-anchor="start" fill="#1a1a2e">local call or file read</text><rect x="729.0" y="701" width="22" height="22" rx="11" fill="#1a1a2e"/><text x="740.0" y="716.5" font-size="12.5" text-anchor="middle" fill="#f4f4f0" font-weight="700">1</text><text x="758" y="716" font-size="12" text-anchor="start" fill="#1a1a2e">order of steps</text></svg></div><figcaption>OV-1 of the tire example: files and API calls</figcaption></figure>
+<details><summary>Text version of the picture</summary><ul><li><strong>1</strong> The question reaches agent_tires.py (<a class="gl" href="glossary.html#agent">AGENT</a><a class="gl-x" href="https://code.claude.com/docs/en/agent-sdk/overview" aria-label="agent: Claude documentation">↗</a>). In this example it is a constant in the file, not typed at run time.</li><li><strong>2</strong> The <a class="gl" href="glossary.html#agent">agent</a> sends the question and the <a class="gl" href="glossary.html#tool">tool</a> definition to the Claude API. The reply asks for a <a class="gl" href="glossary.html#tool">tool</a>: its name and the inputs the <a class="gl" href="glossary.html#model">model</a> chose.</li><li><strong>3</strong> The <a class="gl" href="glossary.html#agent">agent</a>&#x27;s function calls tire_run.py, which starts tire_calc.py (<a class="gl" href="glossary.html#tool">TOOL</a>) with the $TIRE_VENV Python and reads its JSON.</li><li><strong>4</strong> The <a class="gl" href="glossary.html#agent">agent</a> sends the tool_result to the Claude API: a hand-written loop sends the whole history; the tool runner continues a message thread and sends only the new message (see the tool runner section). The reply is another tool_use, or end_turn with the answer.</li><li><strong>N</strong> While the reply is tool_use, steps 3 and 4 repeat, up to the cap of 6 turns.</li><li><strong>End</strong> The <a class="gl" href="glossary.html#agent">agent</a> prints the answer for the requester.</li></ul></details>
+<p>Three refinements to the simple flow:</p>
+<ul>
+<li>Steps 2 and 4 are the same kind of API call. In step 4 the model sees a longer conversation; the runner sends only the new part, because the API holds the thread for a short time.</li>
+<li>The <a class="gl" href="glossary.html#tool">tool</a> receives the input parameters the <a class="gl" href="glossary.html#model">model</a> chose, plus whatever your <a class="gl" href="glossary.html#agent">agent</a> code adds itself. Context, instructions, environment settings or secrets are not passed to it automatically by the <a class="gl" href="glossary.html#model">model</a>; your code hands over what the <a class="gl" href="glossary.html#tool">tool</a> needs. A child process does inherit the parent's environment unless your code limits it: <code>tire_run.py</code> does not, so <code>tire_calc.py</code> could read <code>ANTHROPIC_API_KEY</code>. Pass a reduced environment to code you do not trust.</li>
+<li>The "review" in N is the <a class="gl" href="glossary.html#model">model</a> reading the <code>tool_result</code> and choosing again: another <a class="gl" href="glossary.html#tool">tool</a> call, or a final answer. <code>end_turn</code> is the normal finish; <code>max_tokens</code> or <code>refusal</code> also end the loop and need handling. One reply can ask for more than one <a class="gl" href="glossary.html#tool">tool</a> (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use works</a>).</li>
+</ul>
+<p>The <a class="gl" href="glossary.html#tool">tool</a> runner in <code>agent_tires.py</code> does the sending and calling of steps 2 to 4 for you (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner">tool runner</a>). Production versions of this picture are on the <a href="ov1.html">OV-1 production patterns</a> tab.</p>
+<!-- ov1:end -->
+
+<h2>How tools are defined</h2>
+<p>A <a class="gl" href="glossary.html#tool">tool</a> has a <code>name</code>, a <code>description</code> and an <code>input_schema</code> (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">define tools</a>). Write the description for the <a class="gl" href="glossary.html#model">model</a>: what it does, when to use it, what it cannot do. With <code>@beta_tool</code> the schema comes from the function signature [SDK 2.22.0 source, <code>_beta_functions.py</code>]:</p>
+<pre tabindex="0"><code>@beta_tool(name="tire_requirement", description=DESCRIPTION)
+def tire_requirement(torque_ftlb: float, torque_at: str = "engine", gear_ratio: float | None = None,
+                     final_drive: float | None = None, driveline_efficiency: float | None = None,
+                     mass_kg: float | None = None, rear_weight_fraction: float | None = None,
+                     cg_height_m: float | None = None, wheelbase_m: float | None = None) -&gt; str:
+    try:
+        return run_calc(dict(locals()))
+    except RuntimeError as exc:
+        raise ToolError(str(exc)) from None</code></pre>
+<p>The same <a class="gl" href="glossary.html#tool">tool</a> written out as a definition, as <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/mcp_tires.py"><code>mcp_tires.py</code></a> publishes it:</p>
+<pre tabindex="0"><code>{
+  "name": "tire_requirement",
+  "description": "Work out the tire grip (friction coefficient) needed to put a torque figure on the road, for AWD and for two-wheel (rear) drive. Use it for every number in a tire or traction answer. torque_ftlb is in foot-pounds. torque_at is 'engine' (default, multiplied by gearing) or 'axle'. All other inputs are optional; the result lists every assumption used. It gives no tire width.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "torque_ftlb": {
+        "type": "number"
+      },
+      "torque_at": {
+        "type": "string",
+        "enum": [
+          "engine",
+          "axle"
+        ]
+      },
+      "gear_ratio": {
+        "type": "number"
+      },
+      "final_drive": {
+        "type": "number"
+      },
+      "driveline_efficiency": {
+        "type": "number"
+      },
+      "mass_kg": {
+        "type": "number"
+      },
+      "rear_weight_fraction": {
+        "type": "number"
+      },
+      "cg_height_m": {
+        "type": "number"
+      },
+      "wheelbase_m": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "torque_ftlb"
+    ],
+    "additionalProperties": false
+  }
+}</code></pre>
+<p class="note">Run kit <code>tires-definition</code> (the kit's files are not published here).</p>
+
+<h2>Multiple tools: letting Claude pick</h2>
+<p>Give the <a class="gl" href="glossary.html#model">model</a> every <a class="gl" href="glossary.html#tool">tool</a> it may need in one list and let the descriptions separate them. <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/tools_loop.py"><code>scripts/tools_loop.py</code></a> has two, <code>list_files</code> and <code>read_file</code>. Asked which script sets a turn cap, the <a class="gl" href="glossary.html#model">model</a> listed first and then read:</p>
+<pre tabindex="0"><code>Stop reason: tool_use | usage: 488 in, 26 out
+Tool call: list_files {}
+Stop reason: tool_use | usage: 547 in, 200 out
+Tool call: read_file {'path': 'agent_loop.py'}
+Tool call: read_file {'path': 'first_call.py'}
+Tool call: read_file {'path': 'setup_check.py'}
+Tool call: read_file {'path': 'tools_loop.py'}
+Stop reason: end_turn | usage: 3104 in, 548 out
+Two scripts set a cap, and both use 10.
+
+- **`tools_loop.py`** sets `max_iterations=10`, commented as `# turn cap`, on the tool runner. If the runner stops while Claude is still asking for tools, the script prints "Stopped: turn cap reached before a final answer."
+- **`agent_loop.py`** uses `for turn in range(10):` as a manual loop limit. It stops after 10 iterations, and it also stops early on any stop reason other than `tool_use`.
+
+`first_call.py` and `setup_check.py` don't loop, so they have no cap.</code></pre>
+<p class="note">Run kit <code>tools-loop-fixed</code> (the kit's files are not published here).</p>
+<p>What makes it work: <code>list_files</code> returns file names only, so it sends no local folder names, and <code>read_file</code> builds the path from the code folder and refuses paths outside it. <code>read_file</code> returns the whole text of the file, so that text is sent to the API. The path check was not attacked in testing.</p>
+
+<h2>The tool runner: skip the boilerplate</h2>
+<p>The runner (beta) runs your functions, sends the results back and keeps the history (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner">tool runner</a>). By default, in SDK 2.22.0, it does so with a <a href="https://platform.claude.com/docs/en/build-with-claude/message-threads">message thread</a>: the first request creates the thread with the system prompt (if there is one), the tools and the question, and each later request sends only the new messages and the id of the previous reply [SDK 2.22.0 source, <code>resources/beta/messages/messages.py</code>]. That means the API holds the conversation, the system prompt and the tools in memory and deletes them no more than 1 hour after the thread's last use, and threads are not eligible for zero data retention. In this lesson <code>tools_loop.py</code> sends whole files through that: what <code>read_file</code> returns is held by the API in the thread for that time. A hand-written loop (lesson 4) sends the whole history each turn and the API holds none of it. The SDK docstring says that passing <code>thread=False</code> to <code>tool_runner</code> sends the full history every turn instead; the published scripts do not pass it and this lesson does not change them. Not tried here: no real request was made for this lesson's text on threads, which comes from the SDK source and the documentation and from a run of SDK 2.22.0 against a local fake server. From the source: on a server that cannot thread a request the runner sends the full history instead.</p>
+<p>You still do four things:</p>
+<ul>
+<li>Set a turn cap with <code>max_iterations</code>; unset, there is none [SDK 2.22.0 source, <code>_beta_runner.py</code>].</li>
+<li>Consume it (<code>for message in runner</code> or <code>until_done()</code>).</li>
+<li>Check the last <code>stop_reason</code>. At the cap, the runner still runs that turn's <a class="gl" href="glossary.html#tool">tools</a> and then stops without sending the results [SDK 2.22.0 source, <code>_beta_runner.py</code>]. Not run-tested.</li>
+<li>Raise <code>ToolError</code> with a message you wrote; it reaches the <a class="gl" href="glossary.html#model">model</a> as an error result [SDK 2.22.0 source, <code>_tool_dispatch.py</code>].</li>
+</ul>
+<pre tabindex="0"><code>client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+
+runner = client.beta.messages.tool_runner(
+    model="claude-haiku-5-5",
+    max_tokens=1024,
+    max_iterations=10,  # turn cap
+    tools=[list_files, read_file],
+    messages=[
+        {"role": "user", "content": "Which script here sets a turn cap, and what is it?"}
+    ],
+)
+
+message = None
+for message in runner:  # one message per turn; the runner calls your functions
+    print("Stop reason:", message.stop_reason, "| usage:", message.usage.input_tokens, "in,", message.usage.output_tokens, "out")
+    for block in message.content:
+        if block.type == "text":
+            print(block.text)
+        elif block.type == "tool_use":
+            print("Tool call:", block.name, block.input)
+
+if message is not None and message.stop_reason == "tool_use":
+    print("Stopped: turn cap reached before a final answer.")</code></pre>
+<pre tabindex="0"><code>scripts/run.sh tools_loop.py</code></pre>
+<p class="note">The author kept this run with their own run tool, <code>runkit</code>, which is not published. <code>list_files</code> lists the Python scripts in the folder that holds <code>tools_loop.py</code>; in the author's code folder those were the four scripts named in the output above, and in <code>scripts/</code> of this repository they are this lesson's scripts, so your run lists other names and reads other files. The paid call is yours to make; nothing here was run from a clone with a real key.</p>
+
+<h2>Real tools wrap your existing code</h2>
+<p>The example: "tire setup required for 500 ft lb torque, state assumptions; answer two wheel and AWD". The physics is an ordinary script, run by the Python of its own virtual environment. Claude only chooses the inputs and explains the output.</p>
+<div class="scroll" tabindex="0"><table><caption>Files, in scripts/</caption><thead><tr><th scope="col">File</th><th scope="col">Job</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/tire_calc.py"><code>tire_calc.py</code></a></th><td data-l="Job">The calculation: standard library only, JSON in and out, every assumption an input</td></tr><tr><th scope="row"><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/test_tire_calc.py"><code>test_tire_calc.py</code></a></th><td data-l="Job">Checks against values worked by hand</td></tr><tr><th scope="row"><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/tire_run.py"><code>tire_run.py</code></a></th><td data-l="Job">Runs the calculation with the venv's Python, with a 10 second timeout</td></tr><tr><th scope="row"><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/agent_tires.py"><code>agent_tires.py</code></a></th><td data-l="Job">The <a class="gl" href="glossary.html#tool">tool</a> runner program (<a class="gl" href="glossary.html#model">model</a> <code>claude-haiku-5-5</code>, cap 6)</td></tr><tr><th scope="row"><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/mcp_tires.py"><code>mcp_tires.py</code></a></th><td data-l="Job">The same <a class="gl" href="glossary.html#tool">tool</a> as an <a class="gl" href="glossary.html#mcp">MCP</a><a class="gl-x" href="https://code.claude.com/docs/en/mcp" aria-label="MCP: Claude documentation">↗</a> server, for Claude Desktop</td></tr><tr><th scope="row"><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/mcp_client_check.py"><code>mcp_client_check.py</code></a></th><td data-l="Job">A small client that tests the server</td></tr><tr><th scope="row"><a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/claude_desktop_config.example.json"><code>claude_desktop_config.example.json</code></a></th><td data-l="Job">Claude Desktop config with placeholder paths</td></tr></tbody></table></div>
+
+<h3>Step 1: make the calculation venv</h3>
+<p>Nothing is installed into it.</p>
+<pre tabindex="0"><code>TIRE_VENV="$(mktemp -d)/tire-venv"
+python3.13 -m venv "$TIRE_VENV"
+export TIRE_VENV</code></pre>
+<p>The recorded run used a venv in a temporary folder with Python 3.13.18.</p>
+<p class="note">Run kit <code>py313-venv</code> (the kit's files are not published here).</p>
+
+<h3>Step 2: test the calculation</h3>
+<pre tabindex="0"><code>"$TIRE_VENV/bin/python" scripts/test_tire_calc.py</code></pre>
+<pre tabindex="0"><code>test_axle_torque (__main__.TireCalc.test_axle_torque) ... ok
+test_bad_input_is_refused (__main__.TireCalc.test_bad_input_is_refused) ... ok
+test_engine_torque (__main__.TireCalc.test_engine_torque) ... ok
+test_rear_load_never_exceeds_weight (__main__.TireCalc.test_rear_load_never_exceeds_weight) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+checking: tire_calc.py</code></pre>
+<p class="note">Run kit <code>py313-test</code> (the kit's files are not published here).</p>
+<p>Then show the test can fail: flip the sign of the load transfer in a copy and run the same checks against it. This run is meant to fail (exit code 1):</p>
+<pre tabindex="0"><code>MUTANT="$(mktemp -d)/tire_calc_mutant.py"
+sed "s/\] + transfer)/] - transfer)/" scripts/tire_calc.py &gt; "$MUTANT"
+TIRE_CALC_PATH="$MUTANT" "$TIRE_VENV/bin/python" scripts/test_tire_calc.py</code></pre>
+<pre tabindex="0"><code>test_axle_torque (__main__.TireCalc.test_axle_torque) ... FAIL
+test_bad_input_is_refused (__main__.TireCalc.test_bad_input_is_refused) ... ok
+test_engine_torque (__main__.TireCalc.test_engine_torque) ... FAIL
+test_rear_load_never_exceeds_weight (__main__.TireCalc.test_rear_load_never_exceeds_weight) ... FAIL
+AssertionError: 0.236 != 0.216 within 0.001 delta (0.01999999999999999 difference)
+AssertionError: 3.326 != 1.442 within 0.001 delta (1.8840000000000001 difference)
+AssertionError: -6.816 != 10.059
+Ran 4 tests in 0.001s
+FAILED (failures=3)
+checking: tire_calc_mutant.py</code></pre>
+<p class="note">Run kit <code>py313-negative-control-sign</code> (the kit's files are not published here).</p>
+
+<h3>Step 3: run the calculation by itself</h3>
+<pre tabindex="0"><code>"$TIRE_VENV/bin/python" scripts/tire_calc.py '{"torque_ftlb": 500}'</code></pre>
+<p>Output:</p>
+<pre tabindex="0"><code>{
+  "assumptions": {
+    "torque_at": "engine",
+    "gear_ratio": 3.0,
+    "final_drive": 3.5,
+    "driveline_efficiency": 0.85,
+    "mass_kg": 1800.0,
+    "rear_weight_fraction": 0.5,
+    "cg_height_m": 0.55,
+    "wheelbase_m": 2.8,
+    "tire_width_mm": 275.0,
+    "aspect_pct": 40.0,
+    "rim_in": 19.0,
+    "loaded_radius_factor": 0.97,
+    "torque_ftlb": 500
+  },
+  "wheel_radius_m": 0.3408,
+  "drive_force_n": 17755.4,
+  "acceleration_g_if_grip_holds": 1.006,
+  "awd": {
+    "required_mu": 1.006,
+    "assumed_tire_class": "summer performance"
+  },
+  "two_wheel_rear_drive": {
+    "rear_load_n": 12313.6,
+    "required_mu": 1.442,
+    "assumed_tire_class": "drag radial or slick, prepared surface"
+  },
+  "limits": "Friction physics gives no tire width. Tire classes are assumed ranges, not sourced. Air drag, rolling resistance, rotating inertia and torque-converter gain are ignored. Two-wheel drive means rear-wheel drive here."
+}</code></pre>
+<p class="note">Run kit <code>py313-calc</code> (the kit's files are not published here).</p>
+
+<h3>Step 4: ask Claude, with the tool runner</h3>
+<pre tabindex="0"><code>scripts/run.sh agent_tires.py</code></pre>
+<pre tabindex="0"><code>Question: tire setup required for 500 ft lb torque, state assumptions; answer two wheel and AWD
+Stop reason: tool_use | usage: 1010 in, 56 out
+Tool call: tire_requirement {'torque_ftlb': 500}
+Stop reason: end_turn | usage: 1545 in, 514 out
+**Required grip for 500 ft-lb at the engine**
+
+| Setup | Required friction coefficient (μ) | Assumed tire class |
+|---|---|---|
+| AWD | 1.006 | Summer performance |
+| Two-wheel (rear) drive | 1.442 | Drag radial or slick, prepared surface |
+
+**Assumptions used by the tool:**
+- Torque is measured at the engine, multiplied by a 3.0 gear ratio and a 3.5 final drive.
+- Driveline efficiency is 0.85.
+- Vehicle mass is 1800 kg, with a 50% rear weight fraction.
+- CG height is 0.55 m and wheelbase is 2.8 m.
+- Wheel radius is 0.3408 m (loaded radius factor 0.97).
+- Drive force is 17,755 N. Acceleration at the limit of grip is 1.006 g.
+- Rear load is 12,314 N.
+
+**Limits:**
+- Air drag, rolling resistance, rotating inertia and torque-converter multiplication are ignored.
+- The tool's output lists a 275 mm, 40% aspect, 19 in tire. The tool's own limits say it does not provide a tire width, so treat that size as an unverified placeholder, not a result.
+- Tire classes are assumed ranges, not sourced data.
+Total tokens: 2555 in, 570 out</code></pre>
+<p class="note">Run kit <code>py313-agent</code> (the kit's files are not published here).</p>
+<p>One run; wording changes between runs. Compare the numbers in the answer with step 3 each time: the program does not check that for you.</p>
+
+<h3>Step 5: the same tool for Claude Desktop</h3>
+<p>Claude Desktop starts a local server as a child process and talks to it over <a class="gl" href="glossary.html#mcp">MCP</a> (<a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">connect local servers</a>). Test the server first:</p>
+<pre tabindex="0"><code>"$TIRE_VENV/bin/python" scripts/mcp_client_check.py</code></pre>
+<pre tabindex="0"><code>-- initialize handshake (2025-11-25 and earlier)
+PASS initialize returns 2025-11-25
+PASS tools/list names tire_requirement
+AWD mu 1.006 | rear drive mu 1.442
+PASS tools/call returns the hand-computed values
+bad input reply: error: torque_ftlb must be a positive number
+PASS bad input is a tool error
+PASS unknown tool is error -32602
+-- per-request metadata (2026-07-28)
+PASS server/discover lists 2026-07-28
+PASS tools/list marks resultType complete
+PASS tools/call works
+PASS unknown version is error -32022
+failures: 0</code></pre>
+<p class="note">Run kit <code>py313-mcp-check</code> (the kit's files are not published here).</p>
+<p>The server answers both the older <code>initialize</code> handshake and the per-request style of the current specification, 2026-07-28 (<a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">versioning</a>). It is a minimal server and was not run against a conformance suite.</p>
+<p><span class="tag">not run</span> Claude Desktop itself. To try it: in Settings, Developer, Edit Config, merge <a href="https://github.com/Critical-Zero-Trust/woodshop/blob/main/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/scripts/claude_desktop_config.example.json"><code>claude_desktop_config.example.json</code></a> into the file with real absolute paths, then quit and reopen the app (<a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">connect local servers</a>).</p>
+
+<h3>Assumptions and limits of the answer</h3>
+<ul>
+<li>500 ft-lb is taken as engine torque in first gear (ratio 3.0, final drive 3.5, efficiency 0.85). Taken as torque already at the axle, the grip needed drops from 1.006 to 0.113 (AWD) and from 1.442 to 0.216 (rear drive).</li>
+<li>Car: 1800 kg, half the weight on the rear, centre of gravity 0.55 m high, wheelbase 2.8 m, 275/40R19 tires, radius at 97 percent. All are made-up defaults; pass your own.</li>
+<li>Formulas: push F = torque / radius; AWD with ideal split needs mu = F / weight; rear drive needs mu = F / (weight x rear share + F x height / wheelbase), the load on the rear capped at the car's weight.</li>
+<li>Simple friction physics cannot choose a tire width. The tire class names and their mu limits are assumed ranges, not sourced, so "which tire" is the weakest part of the answer.</li>
+<li>Ignored: air drag, rolling resistance, rotating inertia, torque-converter gain, road surface, temperature, launch transients. "Two wheel" means rear-wheel drive; front-wheel drive is not calculated.</li>
+</ul>
+
+<h2>Recap</h2>
+<ul>
+<li>You define the <a class="gl" href="glossary.html#tool">tool</a>; the <a class="gl" href="glossary.html#model">model</a> decides when to call it; your code runs it.</li>
+<li>The description and schema are all the <a class="gl" href="glossary.html#model">model</a> knows about your function.</li>
+<li>The runner saves the loop code. The cap, the error messages and the final check stay yours.</li>
+<li>Keep the calculation in plain code with its own tests, and let the <a class="gl" href="glossary.html#tool">tool</a> be a thin wrapper around it.</li>
+</ul>
+</main>
+<footer class="wrap"><p>Assembled in December 2026 from the lesson page, public documentation, the installed SDK source, the run kits and the learner's notes. Written by an agent for the learner.</p></footer>
+</body>
+</html>
