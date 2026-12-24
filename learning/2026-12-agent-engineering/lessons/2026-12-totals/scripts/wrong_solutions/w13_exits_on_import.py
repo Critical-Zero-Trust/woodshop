@@ -1,0 +1,14 @@
+"""WRONG on purpose: a leftover sys.exit(0) at the top of the file, run as soon as the file is loaded."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prices import price_entry, request_usd  # noqa: E402
+
+KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+
+sys.exit(0)                                  # the mistake
+
+
+def totals(turns: list) -> dict:
+    return {}

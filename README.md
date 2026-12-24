@@ -13,6 +13,12 @@ Read the [Block 1 lesson handbook as a web page](https://critical-zero-trust.git
 
 Read the [Lesson 4 handbook as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson04/docs/index.html).
 
+Read the [Lesson 5 handbook (what is tool use) as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson05/docs/index.html).
+
+Read the [Lesson 6 handbook (what is thinking) as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson06/docs/index.html).
+
+Read the [totals() lesson handbook as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-totals/docs/index.html). It contains the answer to the lesson.
+
 Read the [Development Activity Report as a web page](https://critical-zero-trust.github.io/woodshop/dev-activity-report/index.html) and [how its figures are calculated](https://critical-zero-trust.github.io/woodshop/dev-activity-report/tool/docs/methodology.html).
 
 Limits: the learning material is a learner's own record. Its plans are proposals and its results are marked as unproven where they are; "the owner" and "the learner" in it are the same person, the author of this repository. The folder README lists the limits of each item.
