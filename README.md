@@ -17,6 +17,8 @@ Read the [Lesson 5 handbook (what is tool use) as a web page](https://critical-z
 
 Read the [Lesson 6 handbook (what is thinking) as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson06/docs/index.html).
 
+Read the [Lesson 7 handbook (built-in tools) as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-lesson07/docs/index.html).
+
 Read the [totals() lesson handbook as a web page](https://critical-zero-trust.github.io/woodshop/learning/2026-12-agent-engineering/lessons/2026-12-totals/docs/index.html). It contains the answer to the lesson.
 
 Read the [Development Activity Report as a web page](https://critical-zero-trust.github.io/woodshop/dev-activity-report/index.html) and [how its figures are calculated](https://critical-zero-trust.github.io/woodshop/dev-activity-report/tool/docs/methodology.html).
